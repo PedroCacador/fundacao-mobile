@@ -1,90 +1,36 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { TODAS_CATEGORIAS } from '../components/common/CategoryFilterModal';
 import { useCatalog } from '../context/CatalogContext';
 import { BeneficioCatalogo } from '../models/Catalog';
-import { Utilizacao } from '../models/Utilization';
-import { ApiError } from '../services/api';
-import { utilizationService } from '../services/utilizationService';
 import { beneficiosAtivos, filtrarBeneficios, listarCategorias } from '../utils/benefit';
-import { formatarData, lerData } from '../utils/format';
+import { UsoDoCiclo } from '../utils/cycle';
+import { useBenefitUsage } from './useBenefitUsage';
 
 export { TODAS_CATEGORIAS };
 
 export interface EntradaBeneficio {
   chave: string;
   catalogo: BeneficioCatalogo;
-  ultimaUtilizacao: string | null;
-}
-
-interface ResultadoUtilizacoes {
-  lista: Utilizacao[];
-  erro: string | null;
-}
-
-async function buscarAprovadas(): Promise<ResultadoUtilizacoes> {
-  try {
-    return { lista: await utilizationService.listarAprovadas(), erro: null };
-  } catch (falha) {
-    const erro =
-      falha instanceof ApiError ? falha.message : 'Não foi possível carregar suas utilizações.';
-    return { lista: [], erro };
-  }
-}
-
-function ultimasPorBeneficio(lista: Utilizacao[]) {
-  const beneficios = new Map<number, string>();
-  for (const utilizacao of lista) {
-    if (utilizacao.status !== 'APROVADA' || utilizacao.beneficio_id === null) continue;
-    const data =
-      utilizacao.data_validacao ?? utilizacao.data_confirmacao ?? utilizacao.data_solicitacao;
-    const anterior = beneficios.get(utilizacao.beneficio_id);
-    if (!anterior || data > anterior) beneficios.set(utilizacao.beneficio_id, data);
-  }
-  return beneficios;
-}
-
-function formatar(data: string | undefined) {
-  return data ? formatarData(lerData(data)) : null;
+  uso: UsoDoCiclo | null;
+  restantes: number | null;
 }
 
 export function useWalletViewModel() {
   const { itens, carregando, atualizando, erro, recarregar: recarregarCatalogo } = useCatalog();
-  const [utilizacoes, setUtilizacoes] = useState<ResultadoUtilizacoes | null>(null);
+  const usos = useBenefitUsage();
   const [busca, setBusca] = useState('');
   const [categoria, setCategoria] = useState(TODAS_CATEGORIAS);
   const [modalFiltroAberto, setModalFiltroAberto] = useState(false);
-  const versao = useRef(0);
-
-  useEffect(() => {
-    const atual = ++versao.current;
-    buscarAprovadas().then((novo) => {
-      if (atual === versao.current) setUtilizacoes(novo);
-    });
-    return () => {
-      versao.current += 1;
-    };
-  }, []);
-
-  const recarregarUtilizacoes = useCallback(async () => {
-    const atual = ++versao.current;
-    const novo = await buscarAprovadas();
-    if (atual === versao.current) setUtilizacoes(novo);
-  }, []);
-
-  const tentarUtilizacoes = useCallback(async () => {
-    setUtilizacoes(null);
-    await recarregarUtilizacoes();
-  }, [recarregarUtilizacoes]);
+  const { usoDe, pendenteDe, recarregar: recarregarUsos } = usos;
 
   const recarregar = useCallback(async () => {
-    await Promise.all([recarregarCatalogo(), recarregarUtilizacoes()]);
-  }, [recarregarCatalogo, recarregarUtilizacoes]);
+    await Promise.all([recarregarCatalogo(), recarregarUsos()]);
+  }, [recarregarCatalogo, recarregarUsos]);
 
   const ativos = useMemo(() => beneficiosAtivos(itens), [itens]);
   const categorias = useMemo(() => listarCategorias(ativos), [ativos]);
 
   const lista = useMemo<EntradaBeneficio[]>(() => {
-    const ultimas = ultimasPorBeneficio(utilizacoes?.lista ?? []);
     const filtrados = filtrarBeneficios(
       ativos,
       busca,
@@ -93,9 +39,10 @@ export function useWalletViewModel() {
     return filtrados.map((catalogo) => ({
       chave: `beneficio-${catalogo.beneficio.id}`,
       catalogo,
-      ultimaUtilizacao: formatar(ultimas.get(catalogo.beneficio.id)),
+      uso: usoDe(catalogo.beneficio),
+      restantes: pendenteDe(catalogo.beneficio.id)?.restantes ?? null,
     }));
-  }, [ativos, utilizacoes, busca, categoria]);
+  }, [ativos, usoDe, pendenteDe, busca, categoria]);
 
   const abrirModalFiltro = () => setModalFiltroAberto(true);
   const fecharModalFiltro = () => setModalFiltroAberto(false);
@@ -127,7 +74,8 @@ export function useWalletViewModel() {
     atualizando,
     erro,
     recarregar,
-    erroUtilizacoes: utilizacoes?.erro ?? null,
-    tentarUtilizacoes,
+    momento: usos.momento,
+    erroUtilizacoes: usos.erro,
+    tentarUtilizacoes: recarregarUsos,
   };
 }
