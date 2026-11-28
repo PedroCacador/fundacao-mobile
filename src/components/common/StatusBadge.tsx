@@ -3,11 +3,18 @@ import { StyleSheet, Text, View } from 'react-native';
 import { cores, espaco, familia, fonte, raio } from '../../theme';
 
 export type StatusVisual =
-  'DISPONIVEL' | 'INDISPONIVEL' | 'PENDENTE' | 'RESGATE_PENDENTE' | 'UTILIZADO' | 'EXPIRADO';
+  | 'DISPONIVEL'
+  | 'INDISPONIVEL'
+  | 'ESGOTADO'
+  | 'PENDENTE'
+  | 'RESGATE_PENDENTE'
+  | 'UTILIZADO'
+  | 'EXPIRADO';
 
 const aparencia: Record<StatusVisual, { rotulo: string; cor: string; fundo: string }> = {
   DISPONIVEL: { rotulo: 'Disponível', cor: cores.sucesso, fundo: cores.sucessoFundo },
   INDISPONIVEL: { rotulo: 'Indisponível', cor: cores.textoSecundario, fundo: cores.borda },
+  ESGOTADO: { rotulo: 'Esgotado', cor: cores.textoSecundario, fundo: cores.borda },
   PENDENTE: { rotulo: 'Pendente', cor: cores.alerta, fundo: cores.alertaFundo },
   RESGATE_PENDENTE: { rotulo: 'Resgate pendente', cor: cores.alerta, fundo: cores.alertaFundo },
   UTILIZADO: { rotulo: 'Utilizado', cor: cores.primaria, fundo: cores.primariaClara },
