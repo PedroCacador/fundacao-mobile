@@ -34,7 +34,7 @@ export default function LocationsView({ navigation }: TabScreenProps<'Locations'
 
   return (
     <Screen atualizando={atualizando} aoAtualizar={recarregar}>
-      <TopBar voltar={false} perfil />
+      <TopBar voltar={false} />
 
       <Header
         icone="map-pin"

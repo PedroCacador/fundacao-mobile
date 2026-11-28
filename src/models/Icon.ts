@@ -32,6 +32,7 @@ export type NomeIcone =
   | 'house'
   | 'id-card'
   | 'info'
+  | 'lightbulb'
   | 'key-round'
   | 'lock'
   | 'log-out'

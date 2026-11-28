@@ -35,7 +35,7 @@ export default function WalletView({ navigation }: TabScreenProps<'Wallet'>) {
 
   return (
     <Screen atualizando={atualizando} aoAtualizar={recarregar}>
-      <TopBar voltar perfil />
+      <TopBar voltar />
       <Header
         icone="gift"
         titulo="Benefícios"

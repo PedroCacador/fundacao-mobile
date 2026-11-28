@@ -34,7 +34,7 @@ export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
 
   return (
     <Screen atualizando={atualizando} aoAtualizar={recarregar}>
-      <TopBar perfil />
+      <TopBar />
 
       <UserGreeting nome={nome} cargo="" tamanhoFoto={0} compacto />
 
