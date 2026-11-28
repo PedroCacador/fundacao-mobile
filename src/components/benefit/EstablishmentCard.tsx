@@ -17,7 +17,7 @@ export function EstablishmentCard({ conveniado, aoPressionar }: EstablishmentCar
       estilo={styles.card}
       rotuloAcessivel={conveniado.nome_fantasia}
     >
-      <IconBox nome="map-pin" tamanho={40} redondo />
+      <IconBox nome="map-pin" tamanho={40} cor={cores.textoSecundario} />
       <View style={styles.info}>
         <Text style={styles.nome} numberOfLines={1}>
           {conveniado.nome_fantasia}

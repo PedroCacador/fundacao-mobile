@@ -3,157 +3,149 @@ import { StyleSheet, Text, View } from 'react-native';
 import { BeneficioCatalogo } from '../../models/Catalog';
 import { cores, espaco, familia, fonte, raio } from '../../theme';
 import { estiloCategoria } from '../../utils/category';
+import { descreverData, UsoDoCiclo } from '../../utils/cycle';
+import { formatarTempoRestante } from '../../utils/qrcode';
 import { Card } from '../common/Card';
-import { IconBox, NomeIcone } from '../common/Icon';
-import { StatusBadge } from '../common/StatusBadge';
+import { Icone, IconBox } from '../common/Icon';
+import { StatusBadge, StatusVisual } from '../common/StatusBadge';
+import { UsageDots, UsageLegend } from './UsageDots';
 
 interface BenefitHeroProps {
   item: BeneficioCatalogo;
-  pendente: boolean;
-  renovacao: string | null;
-  emQuantosDias: string | null;
-  limite: string;
-  valor: string;
+  uso: UsoDoCiclo | null;
+  restantes: number | null;
+  momento: Date;
 }
 
-export function BenefitHero({
-  item,
-  pendente,
-  renovacao,
-  emQuantosDias,
-  limite,
-  valor,
-}: BenefitHeroProps) {
-  const { beneficio, categoria, disponivel } = item;
+const STATUS: Record<UsoDoCiclo['situacao'], StatusVisual> = {
+  DISPONIVEL: 'DISPONIVEL',
+  PENDENTE: 'RESGATE_PENDENTE',
+  ESGOTADO: 'ESGOTADO',
+};
+
+export function BenefitHero({ item, uso, restantes, momento }: BenefitHeroProps) {
+  const { beneficio, categoria } = item;
   const estilo = estiloCategoria(categoria);
+  const data = uso ? descreverData(uso, momento, true) : null;
+  const pendente = uso?.situacao === 'PENDENTE' && restantes !== null;
 
   return (
     <Card estilo={styles.card}>
       <View style={styles.topo}>
-        <IconBox nome={estilo.icone} cor={estilo.cor} fundo={estilo.fundo} tamanho={64} />
+        <IconBox nome={estilo.icone} cor={estilo.cor} fundo={estilo.fundo} tamanho={56} />
         <View style={styles.info}>
-          <StatusBadge
-            status={pendente ? 'RESGATE_PENDENTE' : disponivel ? 'DISPONIVEL' : 'INDISPONIVEL'}
-            ponto
-          />
+          {uso ? <StatusBadge status={STATUS[uso.situacao]} ponto /> : null}
           <Text style={styles.titulo}>{beneficio.nome}</Text>
           {beneficio.descricao ? <Text style={styles.descricao}>{beneficio.descricao}</Text> : null}
         </View>
       </View>
-      <View style={styles.metricas}>
-        {renovacao ? (
-          <Metrica
-            largo
-            icone="calendar"
-            rotulo="Próxima renovação"
-            valor={renovacao}
-            extra={emQuantosDias}
-          />
-        ) : null}
-        <Metrica
-          divisor={renovacao !== null}
-          icone="ticket"
-          rotulo="Usos permitidos"
-          valor={limite}
-        />
-        <Metrica divisor icone="badge-percent" rotulo="Benefício" valor={valor} />
-      </View>
+
+      {uso ? (
+        <View style={styles.usos}>
+          <Text style={styles.rotulo}>Seus usos neste ciclo</Text>
+          <View style={styles.linhaFichas}>
+            <UsageDots uso={uso} tamanho={uso.limite > 6 ? 16 : 22} />
+            <View style={styles.contagem}>
+              <Text style={styles.numero}>{`${uso.disponiveis} de ${uso.limite}`}</Text>
+              <Text style={styles.numeroRotulo}>usos disponíveis</Text>
+            </View>
+          </View>
+          <UsageLegend uso={uso} />
+          {pendente ? (
+            <View style={[styles.faixa, styles.faixaAlerta]}>
+              <Icone nome="clock" tamanho={16} cor={cores.alerta} />
+              <Text style={[styles.faixaTexto, styles.faixaTextoAlerta]}>
+                {`Expira em ${formatarTempoRestante(restantes)}`}
+              </Text>
+            </View>
+          ) : data ? (
+            <View style={styles.faixa}>
+              <Icone nome="calendar" tamanho={16} cor={cores.primaria} />
+              <Text style={styles.faixaTexto}>{data}</Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
     </Card>
-  );
-}
-
-interface MetricaProps {
-  icone: NomeIcone;
-  rotulo: string;
-  valor: string;
-  extra?: string | null;
-  divisor?: boolean;
-  largo?: boolean;
-}
-
-function Metrica({ icone, rotulo, valor, extra, divisor = false, largo = false }: MetricaProps) {
-  return (
-    <View style={[styles.metrica, largo && styles.metricaLarga, divisor && styles.divisor]}>
-      <IconBox nome={icone} tamanho={28} redondo />
-      <View style={styles.metricaTextos}>
-        <Text style={styles.rotulo}>{rotulo}</Text>
-        <Text style={styles.valor}>{valor}</Text>
-        {extra ? <Text style={styles.extra}>{extra}</Text> : null}
-      </View>
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     marginBottom: espaco.lg,
-    padding: 0,
-    overflow: 'hidden',
+    padding: espaco.lg,
   },
   topo: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: espaco.lg,
-    padding: espaco.lg,
+    gap: espaco.md,
   },
   info: {
     flex: 1,
-    gap: espaco.xs,
+    gap: 3,
   },
   titulo: {
     fontFamily: familia.titulo,
-    fontSize: fonte.titulo,
-    lineHeight: 28,
+    fontSize: fonte.xl,
+    lineHeight: 22,
     color: cores.texto,
   },
   descricao: {
     fontFamily: familia.regular,
     fontSize: fonte.md,
     color: cores.textoSecundario,
-    lineHeight: 18,
   },
-  metricas: {
-    flexDirection: 'row',
-    marginHorizontal: 10,
-    marginBottom: 10,
-    paddingVertical: espaco.md,
-    paddingHorizontal: 2,
-    backgroundColor: cores.superficie,
-    borderRadius: raio.md,
-    borderWidth: 1,
-    borderColor: cores.borda,
-  },
-  metrica: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 5,
-    paddingHorizontal: 5,
-  },
-  metricaLarga: {
-    flex: 1.25,
-  },
-  divisor: {
-    borderLeftWidth: 1,
-    borderLeftColor: cores.borda,
-  },
-  metricaTextos: {
-    flex: 1,
+  usos: {
+    gap: espaco.sm,
+    marginTop: espaco.md,
+    paddingTop: espaco.md,
+    borderTopWidth: 1,
+    borderTopColor: cores.borda,
   },
   rotulo: {
-    fontFamily: familia.regular,
-    fontSize: fonte.xxs,
-    color: cores.textoSecundario,
-  },
-  valor: {
-    fontFamily: familia.semi,
+    fontFamily: familia.medio,
     fontSize: fonte.sm,
-    color: cores.texto,
-    marginTop: 1,
-  },
-  extra: {
-    fontFamily: familia.regular,
-    fontSize: fonte.xxs,
     color: cores.textoSecundario,
+  },
+  linhaFichas: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaco.md,
+  },
+  contagem: {
+    alignItems: 'flex-end',
+  },
+  numero: {
+    fontFamily: familia.titulo,
+    fontSize: fonte.grande,
+    lineHeight: 28,
+    color: cores.texto,
+  },
+  numeroRotulo: {
+    fontFamily: familia.regular,
+    fontSize: fonte.xs,
+    color: cores.textoSecundario,
+  },
+  faixa: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaco.sm,
+    marginTop: espaco.xs,
+    paddingVertical: 10,
+    paddingHorizontal: espaco.sm,
+    borderRadius: raio.sm,
+    backgroundColor: cores.azulSuave,
+  },
+  faixaAlerta: {
+    backgroundColor: cores.alertaFundo,
+  },
+  faixaTexto: {
+    flex: 1,
+    fontFamily: familia.semi,
+    fontSize: fonte.xs,
+    color: cores.texto,
+  },
+  faixaTextoAlerta: {
+    color: cores.alerta,
   },
 });

@@ -4,14 +4,12 @@ import { BenefitHero } from '../../components/benefit/BenefitHero';
 import { EstablishmentCard } from '../../components/benefit/EstablishmentCard';
 import { BackHeader } from '../../components/common/BackHeader';
 import { Button } from '../../components/common/Button';
-import { Chip } from '../../components/common/Chip';
 import { ConfirmationModal } from '../../components/common/ConfirmationModal';
 import { Screen } from '../../components/common/Screen';
 import { SectionHeader } from '../../components/common/SectionHeader';
 import { EmptyState, ErrorMessage, Loading } from '../../components/common/StateMessage';
 import { RootScreenProps } from '../../navigation/types';
-import { cores, espaco } from '../../theme';
-import { formatarTempoRestante } from '../../utils/qrcode';
+import { espaco } from '../../theme';
 import { useBenefitDetailsViewModel } from '../../viewmodels/useBenefitDetailsViewModel';
 
 export default function BenefitDetailsView({
@@ -20,10 +18,15 @@ export default function BenefitDetailsView({
 }: RootScreenProps<'BenefitDetails'>) {
   const {
     item,
-    detalhes,
     carregando,
+    uso,
+    momento,
+    erroUsos,
+    tentarUsos,
     pendente,
     restantes,
+    esgotado,
+    indisponivelAte,
     confirmacaoAberta,
     abrirConfirmacao,
     fecharConfirmacao,
@@ -32,7 +35,7 @@ export default function BenefitDetailsView({
     erro,
   } = useBenefitDetailsViewModel(route.params.beneficioId);
 
-  if (carregando || !item || !detalhes) {
+  if (carregando || !item) {
     return (
       <Screen>
         <BackHeader titulo="Detalhes do Benefício" />
@@ -50,23 +53,11 @@ export default function BenefitDetailsView({
     <Screen>
       <BackHeader titulo="Detalhes do Benefício" />
 
-      <BenefitHero
-        item={item}
-        pendente={pendente !== null}
-        renovacao={detalhes.renovacao}
-        emQuantosDias={detalhes.emQuantosDias}
-        limite={detalhes.limite}
-        valor={detalhes.valor}
-      />
+      <BenefitHero item={item} uso={uso} restantes={restantes} momento={momento} />
 
-      {pendente && restantes !== null ? (
-        <View style={styles.prazo}>
-          <Chip
-            icone="clock"
-            texto={`Expira em ${formatarTempoRestante(restantes)}`}
-            cor={cores.alerta}
-            fundo={cores.alertaFundo}
-          />
+      {erroUsos ? (
+        <View style={styles.erro}>
+          <ErrorMessage mensagem={erroUsos} aoTentarDeNovo={tentarUsos} />
         </View>
       ) : null}
 
@@ -75,6 +66,13 @@ export default function BenefitDetailsView({
           titulo="Exibir QR Code"
           icone="scan-qr-code"
           aoPressionar={() => navigation.navigate('QrCode', { utilizacaoId: pendente.id })}
+          estilo={styles.botao}
+        />
+      ) : esgotado ? (
+        <Button
+          titulo={indisponivelAte ? `Indisponível até ${indisponivelAte}` : 'Indisponível'}
+          aoPressionar={abrirConfirmacao}
+          desabilitado
           estilo={styles.botao}
         />
       ) : (
@@ -123,9 +121,6 @@ export default function BenefitDetailsView({
 }
 
 const styles = StyleSheet.create({
-  prazo: {
-    marginBottom: espaco.md,
-  },
   botao: {
     marginBottom: espaco.lg,
   },
