@@ -9,13 +9,21 @@ import { StatusBadge } from '../common/StatusBadge';
 
 interface BenefitHeroProps {
   item: BeneficioCatalogo;
+  pendente: boolean;
   renovacao: string | null;
   emQuantosDias: string | null;
   limite: string;
   valor: string;
 }
 
-export function BenefitHero({ item, renovacao, emQuantosDias, limite, valor }: BenefitHeroProps) {
+export function BenefitHero({
+  item,
+  pendente,
+  renovacao,
+  emQuantosDias,
+  limite,
+  valor,
+}: BenefitHeroProps) {
   const { beneficio, categoria, disponivel } = item;
   const estilo = estiloCategoria(categoria);
 
@@ -24,7 +32,10 @@ export function BenefitHero({ item, renovacao, emQuantosDias, limite, valor }: B
       <View style={styles.topo}>
         <IconBox nome={estilo.icone} cor={estilo.cor} fundo={estilo.fundo} tamanho={64} />
         <View style={styles.info}>
-          <StatusBadge status={disponivel ? 'DISPONIVEL' : 'INDISPONIVEL'} ponto />
+          <StatusBadge
+            status={pendente ? 'RESGATE_PENDENTE' : disponivel ? 'DISPONIVEL' : 'INDISPONIVEL'}
+            ponto
+          />
           <Text style={styles.titulo}>{beneficio.nome}</Text>
           {beneficio.descricao ? <Text style={styles.descricao}>{beneficio.descricao}</Text> : null}
         </View>

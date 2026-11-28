@@ -87,7 +87,6 @@ export default function WalletView({ navigation }: TabScreenProps<'Wallet'>) {
             aoVerRegras={() =>
               navigation.navigate('BenefitDetails', {
                 beneficioId: entrada.catalogo.beneficio.id,
-                aba: 'REGRAS',
               })
             }
           />

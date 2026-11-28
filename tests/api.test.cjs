@@ -44,7 +44,7 @@ test('solicitar uso cria o resgate pela API e recebe o QR Code', async () => {
     return json(emissao);
   };
 
-  assert.deepEqual(await qrCodeService.emitir(12), emissao);
+  assert.deepEqual(await qrCodeService.solicitar(12), emissao);
 });
 
 test('recupera o QR Code pelo endpoint do resgate e lista pendências pela rota do colaborador', async () => {

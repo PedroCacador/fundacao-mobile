@@ -1,54 +1,36 @@
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { BenefitHero } from '../../components/benefit/BenefitHero';
 import { EstablishmentCard } from '../../components/benefit/EstablishmentCard';
 import { BackHeader } from '../../components/common/BackHeader';
 import { Button } from '../../components/common/Button';
-import { FilterTabs, TabOption } from '../../components/common/FilterTabs';
-import { Icone, IconBox } from '../../components/common/Icon';
+import { Chip } from '../../components/common/Chip';
+import { ConfirmationModal } from '../../components/common/ConfirmationModal';
 import { Screen } from '../../components/common/Screen';
-import { RECUO_SECAO, SectionCard } from '../../components/common/SectionCard';
-import { SeeAllLink } from '../../components/common/SeeAllLink';
-import { EmptyState, Loading } from '../../components/common/StateMessage';
-import { AbaDetalhe } from '../../models/Catalog';
+import { SectionHeader } from '../../components/common/SectionHeader';
+import { EmptyState, ErrorMessage, Loading } from '../../components/common/StateMessage';
 import { RootScreenProps } from '../../navigation/types';
-import { cores, espaco, familia, fonte, raio } from '../../theme';
+import { cores, espaco } from '../../theme';
+import { formatarTempoRestante } from '../../utils/qrcode';
 import { useBenefitDetailsViewModel } from '../../viewmodels/useBenefitDetailsViewModel';
-
-const abas: TabOption<AbaDetalhe>[] = [
-  { id: 'ONDE_USAR', label: 'Onde usar', icone: 'map-pin' },
-  { id: 'REGRAS', label: 'Regras', icone: 'file-text' },
-  { id: 'QUANTIDADE', label: 'Quantidade', icone: 'coins' },
-  { id: 'ESTABELECIMENTOS', label: 'Estabelecimentos', icone: 'store' },
-];
 
 export default function BenefitDetailsView({
   navigation,
   route,
 }: RootScreenProps<'BenefitDetails'>) {
-  const { item, detalhes, aba, setAba, carregando } = useBenefitDetailsViewModel(
-    route.params.beneficioId,
-    route.params.aba,
-  );
-
-  const solicitarUso = () => {
-    if (!item) return;
-    Alert.alert(
-      'Confirmar uso do benefício',
-      `Deseja solicitar o uso de "${item.beneficio.nome}" e gerar o QR Code para apresentar no estabelecimento?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Confirmar',
-          onPress: () =>
-            navigation.push('GerarQrCode', {
-              beneficioId: item.beneficio.id,
-              solicitarAposConfirmacao: true,
-            }),
-        },
-      ],
-    );
-  };
+  const {
+    item,
+    detalhes,
+    carregando,
+    pendente,
+    restantes,
+    confirmacaoAberta,
+    abrirConfirmacao,
+    fecharConfirmacao,
+    solicitar,
+    solicitando,
+    erro,
+  } = useBenefitDetailsViewModel(route.params.beneficioId);
 
   if (carregando || !item || !detalhes) {
     return (
@@ -59,93 +41,10 @@ export default function BenefitDetailsView({
     );
   }
 
-  let conteudoAba: React.ReactNode;
-  switch (aba) {
-    case 'ONDE_USAR':
-      conteudoAba = (
-        <SectionCard recuado icone="map-pin" titulo="Onde pode utilizar">
-          <Text style={styles.texto}>{detalhes.ondeUsar}</Text>
-          <View style={styles.aviso}>
-            <Icone nome="info" tamanho={18} cor={cores.primaria} />
-            <Text style={styles.avisoTexto}>
-              Realize a validação no terminal do estabelecimento para efetuar a utilização.
-            </Text>
-          </View>
-        </SectionCard>
-      );
-      break;
-    case 'REGRAS':
-      conteudoAba = (
-        <SectionCard recuado icone="file-text" titulo="Regras de utilização">
-          {detalhes.regras.map((regra) => (
-            <View key={regra} style={styles.regra}>
-              <Icone nome="check" tamanho={16} cor={cores.primaria} espessura={2.2} />
-              <Text style={styles.texto}>{regra}</Text>
-            </View>
-          ))}
-        </SectionCard>
-      );
-      break;
-    case 'QUANTIDADE':
-      conteudoAba = (
-        <SectionCard recuado icone="coins" titulo="Quantidade e validade">
-          <View style={styles.quantidade}>
-            <View style={styles.quantidadeColuna}>
-              <Text style={styles.rotulo}>Usos permitidos</Text>
-              <Text style={styles.valor}>{detalhes.limite}</Text>
-              <Text style={styles.extra}>({detalhes.valor})</Text>
-            </View>
-            {detalhes.renovacao ? (
-              <View style={styles.quantidadeDireita}>
-                <IconBox nome="calendar" tamanho={28} redondo />
-                <View style={styles.quantidadeColuna}>
-                  <Text style={styles.rotulo}>Próxima renovação</Text>
-                  <Text style={styles.valor}>{detalhes.renovacao}</Text>
-                  {detalhes.emQuantosDias ? (
-                    <Text style={styles.extra}>{detalhes.emQuantosDias}</Text>
-                  ) : null}
-                </View>
-              </View>
-            ) : null}
-          </View>
-        </SectionCard>
-      );
-      break;
-    case 'ESTABELECIMENTOS':
-      conteudoAba = (
-        <SectionCard
-          recuado
-          icone="store"
-          titulo="Estabelecimentos conveniados"
-          subtitulo="Confira os estabelecimentos onde você pode utilizar seu benefício."
-          acao={
-            <SeeAllLink aoPressionar={() => navigation.navigate('Main', { screen: 'Locations' })} />
-          }
-        >
-          {item.conveniados.length === 0 ? (
-            <Text style={styles.texto}>Nenhum estabelecimento ativo no momento.</Text>
-          ) : (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.locaisRolagem}
-              contentContainerStyle={styles.locais}
-            >
-              {item.conveniados.map((conveniado) => (
-                <EstablishmentCard
-                  key={conveniado.id}
-                  conveniado={conveniado}
-                  aoPressionar={() =>
-                    navigation.navigate('LocationDetails', { conveniadoId: conveniado.id })
-                  }
-                />
-              ))}
-            </ScrollView>
-          )}
-        </SectionCard>
-      );
-      break;
-  }
+  const confirmar = async () => {
+    const utilizacaoId = await solicitar();
+    if (utilizacaoId !== null) navigation.navigate('QrCode', { utilizacaoId });
+  };
 
   return (
     <Screen>
@@ -153,94 +52,84 @@ export default function BenefitDetailsView({
 
       <BenefitHero
         item={item}
+        pendente={pendente !== null}
         renovacao={detalhes.renovacao}
         emQuantosDias={detalhes.emQuantosDias}
         limite={detalhes.limite}
         valor={detalhes.valor}
       />
 
-      <Button
-        titulo="Solicitar uso do benefício"
-        icone="scan-qr-code"
-        aoPressionar={solicitarUso}
-        desabilitado={!item.disponivel || item.conveniados.length === 0}
-        estilo={styles.botaoSolicitar}
-      />
+      {pendente && restantes !== null ? (
+        <View style={styles.prazo}>
+          <Chip
+            icone="clock"
+            texto={`Expira em ${formatarTempoRestante(restantes)}`}
+            cor={cores.alerta}
+            fundo={cores.alertaFundo}
+          />
+        </View>
+      ) : null}
 
-      <FilterTabs tabs={abas} selectedTab={aba} onSelectTab={setAba} />
-      {conteudoAba}
+      {pendente ? (
+        <Button
+          titulo="Exibir QR Code"
+          icone="scan-qr-code"
+          aoPressionar={() => navigation.navigate('QrCode', { utilizacaoId: pendente.id })}
+          estilo={styles.botao}
+        />
+      ) : (
+        <Button
+          titulo="Solicitar uso do benefício"
+          icone="scan-qr-code"
+          aoPressionar={abrirConfirmacao}
+          carregando={solicitando}
+          desabilitado={!item.disponivel || item.conveniados.length === 0}
+          estilo={styles.botao}
+        />
+      )}
+
+      {erro ? (
+        <View style={styles.erro}>
+          <ErrorMessage mensagem={erro} />
+        </View>
+      ) : null}
+
+      <SectionHeader titulo="Locais conveniados" />
+      {item.conveniados.length === 0 ? (
+        <EmptyState icone="map-pin" titulo="Nenhum estabelecimento ativo no momento" />
+      ) : (
+        item.conveniados.map((conveniado) => (
+          <EstablishmentCard
+            key={conveniado.id}
+            conveniado={conveniado}
+            aoPressionar={() =>
+              navigation.navigate('LocationDetails', { conveniadoId: conveniado.id })
+            }
+          />
+        ))
+      )}
+
+      <ConfirmationModal
+        aberto={confirmacaoAberta}
+        titulo="Confirmar resgate"
+        mensagem={`Você vai solicitar o uso de "${item.beneficio.nome}". Em seguida, será gerado um QR Code para apresentar no estabelecimento.`}
+        textoConfirmar="Confirmar resgate"
+        varianteConfirmar="primaria"
+        aoConfirmar={() => void confirmar()}
+        aoCancelar={fecharConfirmacao}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  botaoSolicitar: {
+  prazo: {
     marginBottom: espaco.md,
   },
-  texto: {
-    flex: 1,
-    fontFamily: familia.regular,
-    fontSize: fonte.md,
-    color: cores.textoSecundario,
-    lineHeight: 19,
+  botao: {
+    marginBottom: espaco.lg,
   },
-  aviso: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espaco.md,
-    marginLeft: -RECUO_SECAO,
-    marginTop: espaco.xs,
-    padding: espaco.md,
-    borderRadius: raio.md,
-    backgroundColor: cores.azulSuave,
-  },
-  avisoTexto: {
-    flex: 1,
-    fontFamily: familia.regular,
-    fontSize: fonte.sm,
-    color: cores.texto,
-    lineHeight: 17,
-  },
-  regra: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espaco.sm,
-  },
-  quantidade: {
-    flexDirection: 'row',
-  },
-  quantidadeColuna: {
-    flex: 1,
-    gap: 2,
-  },
-  quantidadeDireita: {
-    flex: 1.15,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espaco.sm,
-    paddingLeft: espaco.md,
-    borderLeftWidth: 1,
-    borderLeftColor: cores.borda,
-  },
-  rotulo: {
-    fontFamily: familia.regular,
-    fontSize: fonte.xxs,
-    color: cores.textoSecundario,
-  },
-  valor: {
-    fontFamily: familia.semi,
-    fontSize: fonte.base,
-    color: cores.texto,
-  },
-  extra: {
-    fontFamily: familia.regular,
-    fontSize: fonte.xxs,
-    color: cores.textoSecundario,
-  },
-  locaisRolagem: {
-    marginLeft: -RECUO_SECAO,
-  },
-  locais: {
-    gap: espaco.sm,
+  erro: {
+    marginBottom: espaco.md,
   },
 });

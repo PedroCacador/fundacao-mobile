@@ -6,7 +6,7 @@ import { Chip } from '../common/Chip';
 import { IconBox, NomeIcone } from '../common/Icon';
 import type { SituacaoQr } from '../../models/QrCode';
 import { cores, espaco, familia, fonte, raio } from '../../theme';
-import { formatarContador } from '../../utils/qrcode';
+import { formatarTempoRestante } from '../../utils/qrcode';
 
 const TAMANHO_QR = 180;
 
@@ -22,7 +22,9 @@ function aparencia(situacao: SituacaoQr, restantes: number | null): Aparencia {
     case 'VALIDO':
       return {
         texto:
-          restantes === null ? 'Aguardando leitura' : `Expira em ${formatarContador(restantes)}`,
+          restantes === null
+            ? 'Aguardando leitura'
+            : `Expira em ${formatarTempoRestante(restantes)}`,
         icone: 'clock',
         cor: cores.primaria,
         fundo: cores.primariaClara,
@@ -73,21 +75,17 @@ function aparencia(situacao: SituacaoQr, restantes: number | null): Aparencia {
 }
 
 interface QrCodeCardProps {
-  id?: number;
   token: string;
   codigoValidacao?: string | null;
   titulo: string;
-  local?: string;
   situacao: SituacaoQr;
   restantes: number | null;
 }
 
 export function QrCodeCard({
-  id,
   token,
   codigoValidacao,
   titulo,
-  local,
   situacao,
   restantes,
 }: QrCodeCardProps) {
@@ -139,11 +137,6 @@ export function QrCodeCard({
         <Text style={styles.resumoTitulo} numberOfLines={1}>
           {titulo}
         </Text>
-        {local ? (
-          <Text style={styles.resumoLocal} numberOfLines={1}>
-            {local}
-          </Text>
-        ) : null}
       </View>
     </Card>
   );
@@ -264,11 +257,5 @@ const styles = StyleSheet.create({
     fontFamily: familia.semi,
     fontSize: fonte.base,
     color: cores.texto,
-  },
-  resumoLocal: {
-    marginTop: 2,
-    fontFamily: familia.regular,
-    fontSize: fonte.md,
-    color: cores.textoSecundario,
   },
 });
