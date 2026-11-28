@@ -37,7 +37,6 @@ export function useLocationsViewModel() {
           beneficios: [],
         };
 
-        // Evita duplicidade de benefício no mesmo local
         if (!local.beneficios.some((b) => b.id === item.beneficio.id)) {
           local.beneficios.push(item.beneficio);
         }
@@ -64,8 +63,7 @@ export function useLocationsViewModel() {
     return locais.filter(({ conveniado }) => {
       const cats = categoriasDoConveniado(conveniado);
 
-      const naCategoria =
-        categoria === TODAS_CATEGORIAS || cats.some((c) => c === categoria);
+      const naCategoria = categoria === TODAS_CATEGORIAS || cats.some((c) => c === categoria);
 
       if (!naCategoria) return false;
       if (!termo) return true;

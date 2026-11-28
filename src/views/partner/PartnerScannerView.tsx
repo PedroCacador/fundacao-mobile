@@ -48,7 +48,12 @@ export default function PartnerScannerView() {
 
       {sucesso ? (
         <Card estilo={styles.cardSucesso}>
-          <IconBox nome="circle-check" cor={cores.sucesso} fundo={cores.sucessoFundo} tamanho={56} />
+          <IconBox
+            nome="circle-check"
+            cor={cores.sucesso}
+            fundo={cores.sucessoFundo}
+            tamanho={56}
+          />
           <Text style={styles.textoSucesso}>{sucesso}</Text>
           <Button
             titulo="Validar Próximo Resgate"
@@ -87,9 +92,7 @@ export default function PartnerScannerView() {
             <Icone nome="coins" tamanho={20} cor={cores.primaria} />
             <View style={styles.textoInfo}>
               <Text style={styles.rotuloInfo}>Valor do Resgate</Text>
-              <Text style={styles.valorDestaque}>
-                {formatarMoeda(resgate.valor_aplicado)}
-              </Text>
+              <Text style={styles.valorDestaque}>{formatarMoeda(resgate.valor_aplicado)}</Text>
             </View>
           </View>
 
@@ -145,7 +148,6 @@ export default function PartnerScannerView() {
         </Card>
       ) : (
         <View style={styles.opcoesContainer}>
-          {/* OPÇÃO 1: ESCANEAR QR CODE PELA CÂMERA */}
           <Card estilo={styles.cardCamera}>
             <View style={styles.cabecalhoBloco}>
               <IconBox nome="scan-qr-code" tamanho={48} redondo />
@@ -201,14 +203,12 @@ export default function PartnerScannerView() {
             )}
           </Card>
 
-          {/* SEPARADOR CLARO: OU */}
           <View style={styles.separadorOu}>
             <View style={styles.linhaSeparador} />
             <Text style={styles.textoSeparador}>OU DIGITE O CÓDIGO</Text>
             <View style={styles.linhaSeparador} />
           </View>
 
-          {/* OPÇÃO 2: DIGITAR CÓDIGO MANUALMENTE */}
           <Card estilo={styles.cardManual}>
             <View style={styles.cabecalhoBloco}>
               <IconBox nome="ticket" tamanho={48} redondo />
@@ -255,9 +255,7 @@ export default function PartnerScannerView() {
             ? `Tem certeza que deseja aprovar o resgate de ${resgate ? formatarMoeda(resgate.valor_aplicado) : ''} para o colaborador ${resgate?.colaborador_nome}?`
             : `Tem certeza que deseja reprovar a solicitação de resgate de ${resgate?.colaborador_nome}?`
         }
-        textoConfirmar={
-          modalConfirmacao.acao === 'APROVADA' ? 'Sim, Aprovar' : 'Sim, Reprovar'
-        }
+        textoConfirmar={modalConfirmacao.acao === 'APROVADA' ? 'Sim, Aprovar' : 'Sim, Reprovar'}
         varianteConfirmar={modalConfirmacao.acao === 'APROVADA' ? 'primaria' : 'perigo'}
         aoConfirmar={executarDecisao}
         aoCancelar={fecharConfirmacao}

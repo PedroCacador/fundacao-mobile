@@ -37,7 +37,11 @@ export const aparenciaStatusUtilizacao: Record<StatusUtilizacao, AparenciaStatus
 export const MESES_HISTORICO = 6;
 
 export function inicioDoPeriodo(agora: Date, meses = MESES_HISTORICO) {
-  const ultimoDiaDoMesAlvo = new Date(agora.getFullYear(), agora.getMonth() - meses + 1, 0).getDate();
+  const ultimoDiaDoMesAlvo = new Date(
+    agora.getFullYear(),
+    agora.getMonth() - meses + 1,
+    0,
+  ).getDate();
   return new Date(
     agora.getFullYear(),
     agora.getMonth() - meses,

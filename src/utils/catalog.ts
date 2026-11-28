@@ -31,7 +31,6 @@ export function montarCatalogo(
         beneficio,
         conveniados: locais,
         categoria: locais[0]?.categoria ?? 'Outros',
-        // Oferta ativa no catálogo não comprova saldo ou elegibilidade para resgate.
         disponivel: beneficio.status === 'ATIVO' && locais.length > 0,
       };
     });

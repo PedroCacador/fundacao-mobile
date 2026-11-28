@@ -32,7 +32,6 @@ export async function abrirNavegador(tipo: TipoNavegador, endereco: string): Pro
       return true;
     }
 
-    // Fallback universal para Google Maps na web se aplicativo específico não responder
     const urlFallback = urls.google;
     await Linking.openURL(urlFallback);
     return true;

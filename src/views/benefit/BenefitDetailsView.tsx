@@ -119,9 +119,7 @@ export default function BenefitDetailsView({
           titulo="Estabelecimentos conveniados"
           subtitulo="Confira os estabelecimentos onde você pode utilizar seu benefício."
           acao={
-            <SeeAllLink
-              aoPressionar={() => navigation.navigate('Main', { screen: 'Locations' })}
-            />
+            <SeeAllLink aoPressionar={() => navigation.navigate('Main', { screen: 'Locations' })} />
           }
         >
           {item.conveniados.length === 0 ? (

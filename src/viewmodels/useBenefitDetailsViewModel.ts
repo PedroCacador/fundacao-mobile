@@ -28,7 +28,9 @@ export function useBenefitDetailsViewModel(
     const renovacao = calcularProximaRenovacao(beneficio);
     const dias = renovacao ? diasAte(renovacao) : null;
     const categorias = Array.from(
-      new Set(conveniados.flatMap(categoriasDoConveniado).map((categoria) => categoria.toLowerCase())),
+      new Set(
+        conveniados.flatMap(categoriasDoConveniado).map((categoria) => categoria.toLowerCase()),
+      ),
     );
 
     return {

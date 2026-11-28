@@ -71,7 +71,6 @@ export default function LocationDetailsView({
     <Screen>
       <BackHeader titulo="Detalhes do Local" />
 
-      {/* CARTÃO PRINCIPAL DE IDENTIFICAÇÃO DO CONVENIADO */}
       <Card estilo={styles.cardPrincipal}>
         <View style={styles.topoPrincipal}>
           <IconBox
@@ -95,7 +94,6 @@ export default function LocationDetailsView({
 
         <View style={styles.divisoria} />
 
-        {/* DETALHES DE CADASTRO E ENDEREÇO */}
         <View style={styles.linhasInfo}>
           <View style={styles.linhaInfo}>
             <Icone nome="map-pin" tamanho={18} cor={cores.primaria} />
@@ -127,7 +125,6 @@ export default function LocationDetailsView({
         </View>
       </Card>
 
-      {/* CATEGORIAS VINCULADAS */}
       <SectionCard
         recuado
         icone="tag"
@@ -150,7 +147,6 @@ export default function LocationDetailsView({
         </View>
       </SectionCard>
 
-      {/* NAVEGAÇÃO EXTERNA (MAPAS) */}
       <SectionCard
         recuado
         icone="map"
@@ -182,7 +178,6 @@ export default function LocationDetailsView({
         </View>
       </SectionCard>
 
-      {/* BENEFÍCIOS ATIVOS DISPONÍVEIS NESTE LOCAL */}
       <SectionCard
         recuado
         icone="gift"
@@ -208,7 +203,12 @@ export default function LocationDetailsView({
                 style={({ pressed }) => [styles.cardBeneficio, pressed && styles.cardPressionado]}
               >
                 <View style={styles.beneficioEsquerda}>
-                  <IconBox nome="gift" tamanho={44} cor={cores.primaria} fundo={cores.primariaClara} />
+                  <IconBox
+                    nome="gift"
+                    tamanho={44}
+                    cor={cores.primaria}
+                    fundo={cores.primariaClara}
+                  />
                   <View style={styles.beneficioTextos}>
                     <Text style={styles.beneficioNome}>{beneficio.nome}</Text>
                     {beneficio.descricao ? (

@@ -2,12 +2,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fonte } = require('./helpers/runtime.cjs');
 const { estiloCategoria } = fonte('utils/category.ts');
-const {
-  beneficiosAtivos,
-  categoriasDoConveniado,
-  filtrarBeneficios,
-  listarCategorias,
-} = fonte('utils/benefit.ts');
+const { beneficiosAtivos, categoriasDoConveniado, filtrarBeneficios, listarCategorias } =
+  fonte('utils/benefit.ts');
 
 function conveniado(id, extra = {}) {
   return {

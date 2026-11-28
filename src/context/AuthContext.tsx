@@ -145,7 +145,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       let preparando = true;
       let gravando = false;
       try {
-        // Uma tentativa de troca de conta não deve deixar a credencial anterior salva.
         await tokenStorage.remover();
         await storageService.limparConta();
         preparando = false;

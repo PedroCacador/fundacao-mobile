@@ -5,10 +5,13 @@ import { benefitService } from '../services/benefitService';
 import { categoriasDoConveniado } from '../utils/benefit';
 
 export function useLocationDetailsViewModel(conveniadoId: number) {
-  const { itens, carregando: carregandoCatalogo, erro: erroCatalogo, recarregar: recarregarCatalogo } =
-    useCatalog();
+  const {
+    itens,
+    carregando: carregandoCatalogo,
+    erro: erroCatalogo,
+    recarregar: recarregarCatalogo,
+  } = useCatalog();
 
-  // Busca do conveniado presente no catálogo ativo
   const conveniadoCatalogo = useMemo(() => {
     for (const item of itens) {
       const achado = item.conveniados.find((c) => c.id === conveniadoId);
@@ -23,7 +26,6 @@ export function useLocationDetailsViewModel(conveniadoId: number) {
 
   const conveniado = conveniadoCatalogo ?? conveniadoManual;
 
-  // Benefícios ativos disponíveis neste local
   const beneficiosAtivos = useMemo(() => {
     const lista: Beneficio[] = [];
     for (const item of itens) {
@@ -36,7 +38,6 @@ export function useLocationDetailsViewModel(conveniadoId: number) {
     return lista;
   }, [itens, conveniadoId]);
 
-  // Lista de categorias do conveniado (suporte a N:N e categoria única)
   const categorias = useMemo(() => {
     if (!conveniado) return [];
     return categoriasDoConveniado(conveniado);

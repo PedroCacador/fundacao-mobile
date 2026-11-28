@@ -48,6 +48,6 @@ export type PartnerTabScreenProps<T extends keyof PartnerTabParamList> = Composi
 declare global {
   namespace ReactNavigation {
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-    interface RootParamList extends RootStackParamList { }
+    interface RootParamList extends RootStackParamList {}
   }
 }

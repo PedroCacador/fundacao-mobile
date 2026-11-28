@@ -36,12 +36,7 @@ export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
     <Screen atualizando={atualizando} aoAtualizar={recarregar}>
       <TopBar perfil />
 
-      <UserGreeting
-        nome={nome}
-        cargo=""
-        tamanhoFoto={0}
-        compacto
-      />
+      <UserGreeting nome={nome} cargo="" tamanhoFoto={0} compacto />
 
       <SummaryCard
         titulo="Resumo dos seus benefícios"
@@ -74,10 +69,7 @@ export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
         ) : erroPendentes ? (
           <ErrorMessage mensagem={erroPendentes} aoTentarDeNovo={tentarPendentes} />
         ) : pendentes.length === 0 ? (
-          <EmptyState
-            icone="scan-qr-code"
-            titulo="Nenhum benefício aguardando validação"
-          />
+          <EmptyState icone="scan-qr-code" titulo="Nenhum benefício aguardando validação" />
         ) : (
           pendentes.map((item) => {
             const restantes = item.segundos_restantes ?? null;
@@ -185,11 +177,7 @@ export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
           />
         ) : (
           campanhasVigentes.map(({ campanha, itens }) => (
-            <CampaignCard
-              key={campanha.id}
-              campanha={campanha}
-              itens={itens}
-            />
+            <CampaignCard key={campanha.id} campanha={campanha} itens={itens} />
           ))
         )}
       </View>

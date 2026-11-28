@@ -16,7 +16,6 @@ import {
   CircleCheck,
   CircleX,
   Clock,
-
   Coins,
   Construction,
   CreditCard,
@@ -119,7 +118,6 @@ const icones: Record<NomeIcone, LucideIcon> = {
   'shield-check': ShieldCheck,
   store: Store,
 
-
   tag: Tag,
   ticket: Ticket,
   user: User,
@@ -180,4 +178,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  });
+});

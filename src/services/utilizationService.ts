@@ -77,13 +77,10 @@ export const utilizationService = {
       canal_validacao: 'APP_CONVENIADO',
       ...(motivo ? { motivo } : {}),
     };
-    return requisitar<Utilizacao>(
-      `/validacao/${encodeURIComponent(limpo)}/${decisao}`,
-      {
-        metodo: 'POST',
-        corpo,
-      },
-    );
+    return requisitar<Utilizacao>(`/validacao/${encodeURIComponent(limpo)}/${decisao}`, {
+      metodo: 'POST',
+      corpo,
+    });
   },
 };
 

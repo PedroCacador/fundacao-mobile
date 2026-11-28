@@ -43,9 +43,7 @@ export function LocationCard({ local, aoPressionar }: LocationCardProps) {
           </View>
         </View>
 
-        {aoPressionar ? (
-          <Icone nome="chevron-right" tamanho={22} cor={cores.textoFraco} />
-        ) : null}
+        {aoPressionar ? <Icone nome="chevron-right" tamanho={22} cor={cores.textoFraco} /> : null}
       </View>
 
       <View style={styles.aceita}>

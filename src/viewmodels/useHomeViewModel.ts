@@ -28,7 +28,9 @@ export function useHomeViewModel() {
       setPendentes(await utilizationService.listarAguardando());
     } catch (falha) {
       setErroPendentes(
-        falha instanceof Error ? falha.message : 'Não foi possível carregar os benefícios pendentes.',
+        falha instanceof Error
+          ? falha.message
+          : 'Não foi possível carregar os benefícios pendentes.',
       );
     } finally {
       setCarregandoPendentes(false);
@@ -48,7 +50,9 @@ export function useHomeViewModel() {
       .catch((falha) => {
         if (ativo) {
           setErroPendentes(
-            falha instanceof Error ? falha.message : 'Não foi possível carregar os benefícios pendentes.',
+            falha instanceof Error
+              ? falha.message
+              : 'Não foi possível carregar os benefícios pendentes.',
           );
           setCarregandoPendentes(false);
         }

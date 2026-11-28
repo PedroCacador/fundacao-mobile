@@ -42,7 +42,6 @@ export default function LocationsView({ navigation }: TabScreenProps<'Locations'
         subtitulo="Encontre os estabelecimentos conveniados onde você pode utilizar seus benefícios."
       />
 
-      {/* BARRA DE BUSCA E BOTÃO DE FILTRO POR CATEGORIA */}
       <SearchBar
         value={busca}
         onChangeText={setBusca}
@@ -54,7 +53,6 @@ export default function LocationsView({ navigation }: TabScreenProps<'Locations'
         }}
       />
 
-      {/* ESTADOS DE CARREGAMENTO / ERRO / VAZIO / LISTAGEM */}
       {carregando ? (
         <Loading texto="Carregando estabelecimentos conveniados..." />
       ) : erro ? (
@@ -90,7 +88,6 @@ export default function LocationsView({ navigation }: TabScreenProps<'Locations'
         </View>
       )}
 
-      {/* MODAL DE FILTRO POR CATEGORIA COM LIMPAR / VOLTAR / FILTRAR */}
       <CategoryFilterModal
         aberto={modalFiltroAberto}
         categorias={categorias}

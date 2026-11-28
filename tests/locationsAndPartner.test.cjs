@@ -136,9 +136,7 @@ test('histórico do conveniado filtra estritamente resgates do seu estabelecimen
   ];
 
   // Regra do ViewModel: filtrar por conveniado_id
-  const vinculados = utilizacoesDaApi.filter(
-    (item) => item.conveniado_id === conveniadoIdLogado,
-  );
+  const vinculados = utilizacoesDaApi.filter((item) => item.conveniado_id === conveniadoIdLogado);
 
   // Deve conter 4 itens (todos de 42) e ignorar o de 999
   assert.equal(vinculados.length, 4);

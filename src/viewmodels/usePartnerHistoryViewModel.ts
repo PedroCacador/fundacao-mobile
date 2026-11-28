@@ -16,32 +16,34 @@ export function usePartnerHistoryViewModel() {
   const [erro, setErro] = useState<string | null>(null);
   const [filtro, setFiltro] = useState<FiltroStatusHistorico>('TODOS');
 
-  const carregarHistorico = useCallback(async (isRefresh = false) => {
-    if (isRefresh) {
-      setAtualizando(true);
-    } else {
-      setCarregando(true);
-    }
-    setErro(null);
+  const carregarHistorico = useCallback(
+    async (isRefresh = false) => {
+      if (isRefresh) {
+        setAtualizando(true);
+      } else {
+        setCarregando(true);
+      }
+      setErro(null);
 
-    try {
-      const lista = await utilizationService.listarHistoricoConveniado();
-      // Garante exibição somente dos resgates vinculados a este conveniado específico
-      const listaVinculada = conveniadoId
-        ? lista.filter((item) => item.conveniado_id === conveniadoId)
-        : lista;
-      setHistorico(listaVinculada);
-    } catch (err: unknown) {
-      const mensagem =
-        err instanceof Error
-          ? err.message
-          : 'Não foi possível carregar o histórico de atendimentos.';
-      setErro(mensagem);
-    } finally {
-      setCarregando(false);
-      setAtualizando(false);
-    }
-  }, [conveniadoId]);
+      try {
+        const lista = await utilizationService.listarHistoricoConveniado();
+        const listaVinculada = conveniadoId
+          ? lista.filter((item) => item.conveniado_id === conveniadoId)
+          : lista;
+        setHistorico(listaVinculada);
+      } catch (err: unknown) {
+        const mensagem =
+          err instanceof Error
+            ? err.message
+            : 'Não foi possível carregar o histórico de atendimentos.';
+        setErro(mensagem);
+      } finally {
+        setCarregando(false);
+        setAtualizando(false);
+      }
+    },
+    [conveniadoId],
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -54,7 +56,10 @@ export function usePartnerHistoryViewModel() {
     const reprovadas = historico.filter((item) => item.status === 'REPROVADA');
     const pendentes = historico.filter((item) => item.status === 'PENDENTE');
     const expiradas = historico.filter((item) => item.status === 'EXPIRADA');
-    const valorTotal = aprovadas.reduce((total, item) => total + (Number(item.valor_aplicado) || 0), 0);
+    const valorTotal = aprovadas.reduce(
+      (total, item) => total + (Number(item.valor_aplicado) || 0),
+      0,
+    );
 
     return {
       total: historico.length,
