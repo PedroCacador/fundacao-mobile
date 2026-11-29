@@ -60,5 +60,7 @@ const styles = StyleSheet.create({
     fontSize: fonte.xl,
     color: cores.texto,
     paddingVertical: espaco.md,
+    outlineWidth: 0,
+    outlineStyle: 'solid',
   },
 });
