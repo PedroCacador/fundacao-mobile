@@ -1,15 +1,16 @@
+
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { CategoryFilterModal, TODAS_CATEGORIAS } from '../../components/common/CategoryFilterModal';
 import { Header } from '../../components/common/Header';
+import { ResultCount } from '../../components/common/ResultCount';
 import { Screen } from '../../components/common/Screen';
 import { SearchBar } from '../../components/common/SearchBar';
 import { EmptyState, ErrorMessage, Loading } from '../../components/common/StateMessage';
 import { TopBar } from '../../components/common/TopBar';
 import { LocationCard } from '../../components/location/LocationCard';
 import { TabScreenProps } from '../../navigation/types';
-import { cores, espaco, familia, fonte } from '../../theme';
-import { plural } from '../../utils/format';
+import { espaco } from '../../theme';
 import { useLocationsViewModel } from '../../viewmodels/useLocationsViewModel';
 
 export default function LocationsView({ navigation }: TabScreenProps<'Locations'>) {
@@ -34,7 +35,7 @@ export default function LocationsView({ navigation }: TabScreenProps<'Locations'
 
   return (
     <Screen atualizando={atualizando} aoAtualizar={recarregar}>
-      <TopBar voltar={false} perfil />
+      <TopBar />
 
       <Header
         icone="map-pin"
@@ -42,7 +43,6 @@ export default function LocationsView({ navigation }: TabScreenProps<'Locations'
         subtitulo="Encontre os estabelecimentos conveniados onde você pode utilizar seus benefícios."
       />
 
-      {/* BARRA DE BUSCA E BOTÃO DE FILTRO POR CATEGORIA */}
       <SearchBar
         value={busca}
         onChangeText={setBusca}
@@ -54,14 +54,13 @@ export default function LocationsView({ navigation }: TabScreenProps<'Locations'
         }}
       />
 
-      {/* ESTADOS DE CARREGAMENTO / ERRO / VAZIO / LISTAGEM */}
       {carregando ? (
         <Loading texto="Carregando estabelecimentos conveniados..." />
       ) : erro ? (
         <ErrorMessage mensagem={erro} aoTentarDeNovo={recarregar} />
       ) : lista.length === 0 ? (
         <EmptyState
-          icone="store"
+          icone="map-pin"
           titulo="Nenhum estabelecimento encontrado"
           texto={
             filtroAtivo || busca.trim().length > 0
@@ -71,10 +70,11 @@ export default function LocationsView({ navigation }: TabScreenProps<'Locations'
         />
       ) : (
         <View style={styles.secaoLista}>
-          <Text style={styles.contagem}>
-            {lista.length}{' '}
-            {plural(lista.length, 'estabelecimento encontrado', 'estabelecimentos encontrados')}
-          </Text>
+          <ResultCount
+            quantidade={lista.length}
+            singular="estabelecimento encontrado"
+            pluralTexto="estabelecimentos encontrados"
+          />
 
           {lista.map((local) => (
             <LocationCard
@@ -90,7 +90,6 @@ export default function LocationsView({ navigation }: TabScreenProps<'Locations'
         </View>
       )}
 
-      {/* MODAL DE FILTRO POR CATEGORIA COM LIMPAR / VOLTAR / FILTRAR */}
       <CategoryFilterModal
         aberto={modalFiltroAberto}
         categorias={categorias}
@@ -106,11 +105,5 @@ export default function LocationsView({ navigation }: TabScreenProps<'Locations'
 const styles = StyleSheet.create({
   secaoLista: {
     gap: espaco.xs,
-  },
-  contagem: {
-    marginBottom: espaco.sm,
-    fontSize: fonte.sm,
-    fontFamily: familia.semi,
-    color: cores.textoSecundario,
   },
 });
