@@ -7,17 +7,13 @@ import { EmptyState, ErrorMessage, Loading } from '../../components/common/State
 import { SummaryCard } from '../../components/common/SummaryCard';
 import { TopBar } from '../../components/common/TopBar';
 import { UserGreeting } from '../../components/common/UserGreeting';
+import { PendingRedemptionCard } from '../../components/home/PedingRedemptionCard';
 import { TabScreenProps } from '../../navigation/types';
-import { cores, coresCategoria, espaco, familia, fonte, raio, sombra } from '../../theme';
+import { cores, coresCategoria, espaco, familia, fonte } from '../../theme';
 import { useHomeViewModel } from '../../viewmodels/useHomeViewModel';
-import { Card } from '../../components/common/Card';
-import { formatarTempoRestante } from '../../utils/qrcode';
-import { IconBox, Icone } from '../../components/common/Icon';
-
 export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
   const {
     nome,
-    catalogo,
     resumo,
     carregando,
     atualizando,
@@ -27,131 +23,52 @@ export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
     erroCampanhas,
     tentarCampanhas,
     pendentes,
-    carregandoPendentes,
     erroPendentes,
     tentarPendentes,
   } = useHomeViewModel();
-
   return (
     <Screen atualizando={atualizando} aoAtualizar={recarregar}>
       <TopBar />
-
       <UserGreeting nome={nome} cargo="" tamanhoFoto={0} compacto />
-
       <SummaryCard
         titulo="Resumo dos seus benefícios"
+        horizontal
         itens={[
           {
             icone: 'gift',
             valor: carregando ? '-' : resumo.disponiveis,
-            rotulo: 'Quantidade de benefícios disponíveis',
-            cor: cores.primaria,
-            fundo: cores.primariaClara,
+            rotulo: 'benefícios disponíveis',
           },
           {
-            icone: 'store',
+            icone: 'map-pin',
             valor: carregando ? '-' : resumo.locais,
-            rotulo: 'Quantidade de conveniados',
+            rotulo: 'conveniados',
             cor: coresCategoria.verde.cor,
             fundo: coresCategoria.verde.fundo,
           },
         ]}
       />
-
-      <View style={styles.secao}>
-        <SectionHeader titulo="Benefícios aguardando validação" />
-        <Text style={styles.subtituloPendentes}>
-          Apresente seu QR Code no estabelecimento para concluir o resgate.
-        </Text>
-        {carregandoPendentes ? (
-          <Loading texto="Carregando solicitações..." />
-        ) : erroPendentes ? (
-          <ErrorMessage mensagem={erroPendentes} aoTentarDeNovo={tentarPendentes} />
-        ) : pendentes.length === 0 ? (
-          <EmptyState icone="scan-qr-code" titulo="Nenhum benefício aguardando validação" />
-        ) : (
-          pendentes.map((item) => {
-            const restantes = item.segundos_restantes ?? null;
-            const locais =
-              catalogo.find((entrada) => entrada.beneficio.id === item.beneficio_id)?.conveniados ??
-              [];
-            const textoExpiracao =
-              restantes === null
-                ? 'Aguardando validação'
-                : restantes <= 0
-                  ? 'QR Code expirado'
-                  : `Expira em ${formatarTempoRestante(restantes)}`;
-
-            return (
-              <Card
-                key={item.id}
-                estilo={styles.pendente}
-                aoPressionar={() => navigation.navigate('QrCode', { utilizacaoId: item.id })}
-                rotuloAcessivel={`Exibir QR Code de ${item.beneficio_nome}`}
-              >
-                <View style={styles.pendenteConteudo}>
-                  <View style={styles.pendenteTopo}>
-                    <IconBox
-                      nome="scan-qr-code"
-                      tamanho={48}
-                      cor={cores.primaria}
-                      fundo={cores.primariaClara}
-                      redondo
-                    />
-                    <View style={styles.pendenteInfo}>
-                      <Text style={styles.pendenteRotulo}>RESGATE PENDENTE</Text>
-                      <Text style={styles.pendenteTitulo}>{item.beneficio_nome}</Text>
-                    </View>
-                  </View>
-                  <View style={styles.pendenteLocais}>
-                    <View style={styles.pendenteLocalCabecalho}>
-                      <Icone nome="map-pin" tamanho={15} cor={cores.textoSecundario} />
-                      <Text style={styles.pendenteLocalRotulo}>Locais disponíveis</Text>
-                    </View>
-                    {locais.length > 0 ? (
-                      locais.map((local) => (
-                        <View key={local.id} style={styles.pendenteLocal}>
-                          <Text style={styles.pendenteLocalNome}>{local.nome_fantasia}</Text>
-                          <Text style={styles.pendenteEndereco}>{local.endereco}</Text>
-                        </View>
-                      ))
-                    ) : (
-                      <Text style={styles.pendenteEndereco}>Endereço indisponível</Text>
-                    )}
-                  </View>
-                  <View style={styles.pendenteRodape}>
-                    <View
-                      style={[
-                        styles.pendenteEstado,
-                        restantes !== null && restantes <= 0 && styles.pendenteEstadoExpirado,
-                      ]}
-                    >
-                      <Icone
-                        nome={restantes !== null && restantes <= 0 ? 'circle-alert' : 'clock'}
-                        tamanho={14}
-                        cor={restantes !== null && restantes <= 0 ? cores.erro : cores.alerta}
-                      />
-                      <Text
-                        style={[
-                          styles.pendentePrazo,
-                          restantes !== null && restantes <= 0 && styles.pendentePrazoExpirado,
-                        ]}
-                      >
-                        {textoExpiracao}
-                      </Text>
-                    </View>
-                    <View style={styles.pendenteAbrir}>
-                      <Text style={styles.pendenteAbrirTexto}>Exibir QR Code</Text>
-                      <Icone nome="chevron-right" tamanho={17} cor={cores.primaria} />
-                    </View>
-                  </View>
-                </View>
-              </Card>
-            );
-          })
-        )}
-      </View>
-
+      {erroPendentes || pendentes.length > 0 ? (
+        <View style={styles.secao}>
+          <SectionHeader titulo="Benefícios aguardando validação" />
+          <Text style={styles.subtitulo}>
+            Apresente seu QR Code no estabelecimento para concluir o resgate.
+          </Text>
+          {erroPendentes ? (
+            <ErrorMessage mensagem={erroPendentes} aoTentarDeNovo={tentarPendentes} />
+          ) : (
+            pendentes.map((pendente) => (
+              <PendingRedemptionCard
+                key={pendente.id}
+                beneficio={pendente.beneficio}
+                locais={pendente.locais}
+                restantes={pendente.restantes}
+                aoExibirQrCode={() => navigation.navigate('QrCode', { utilizacaoId: pendente.id })}
+              />
+            ))
+          )}
+        </View>
+      ) : null}
       <View style={styles.secao}>
         <SectionHeader titulo="Campanhas e eventos" />
         {carregandoCampanhas ? (
@@ -159,11 +76,7 @@ export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
         ) : erroCampanhas ? (
           <ErrorMessage mensagem={erroCampanhas} aoTentarDeNovo={tentarCampanhas} />
         ) : campanhasVigentes.length === 0 ? (
-          <EmptyState
-            icone="megaphone"
-            titulo="Nenhuma campanha ou evento vigente no momento"
-            texto="Quando a FCV abrir uma campanha, ela aparece aqui com os itens disponíveis."
-          />
+          <EmptyState icone="megaphone" titulo="Nenhuma campanha ou evento vigente no momento" />
         ) : (
           campanhasVigentes.map(({ campanha, itens }) => (
             <CampaignCard key={campanha.id} campanha={campanha} itens={itens} />
@@ -173,122 +86,16 @@ export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
     </Screen>
   );
 }
-
 const styles = StyleSheet.create({
-  secao: {
-    marginTop: espaco.lg,
-    marginBottom: espaco.sm,
-  },
-  pendente: {
-    marginBottom: espaco.md,
-    padding: 0,
-    borderColor: cores.bordaAzul,
-    borderRadius: raio.lg,
-    ...sombra.card,
-  },
-  subtituloPendentes: {
+  subtitulo: {
     marginTop: -espaco.sm,
     marginBottom: espaco.md,
     fontFamily: familia.regular,
-    fontSize: fonte.sm,
+    fontSize: fonte.md,
     lineHeight: 18,
     color: cores.textoSecundario,
   },
-  pendenteConteudo: {
-    gap: espaco.md,
-    padding: espaco.lg,
-    borderLeftWidth: 4,
-    borderLeftColor: cores.primaria,
-    borderRadius: raio.lg,
-  },
-  pendenteTopo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espaco.md,
-  },
-  pendenteInfo: {
-    flex: 1,
-    gap: 3,
-  },
-  pendenteRotulo: {
-    fontFamily: familia.semi,
-    fontSize: fonte.xxs,
-    letterSpacing: 0.8,
-    color: cores.primariaMedia,
-  },
-  pendenteTitulo: {
-    fontFamily: familia.titulo,
-    fontSize: fonte.lg,
-    lineHeight: 21,
-    color: cores.texto,
-  },
-  pendenteLocais: {
-    gap: espaco.xs,
-    paddingLeft: 2,
-  },
-  pendenteLocalCabecalho: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espaco.sm,
-  },
-  pendenteLocalRotulo: {
-    fontFamily: familia.semi,
-    fontSize: fonte.sm,
-    color: cores.textoSecundario,
-  },
-  pendenteLocal: {
-    marginLeft: espaco.lg,
-    marginTop: espaco.xs,
-    gap: 2,
-  },
-  pendenteLocalNome: {
-    fontFamily: familia.medio,
-    fontSize: fonte.sm,
-    color: cores.texto,
-  },
-  pendenteEndereco: {
-    fontFamily: familia.regular,
-    fontSize: fonte.sm,
-    color: cores.textoSecundario,
-  },
-  pendenteRodape: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: espaco.sm,
-    paddingTop: espaco.md,
-    borderTopWidth: 1,
-    borderTopColor: cores.borda,
-  },
-  pendenteEstado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espaco.xs,
-    paddingHorizontal: espaco.sm,
-    paddingVertical: espaco.xs,
-    borderRadius: raio.pilula,
-    backgroundColor: cores.alertaFundo,
-  },
-  pendenteAbrir: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  pendenteAbrirTexto: {
-    fontFamily: familia.semi,
-    fontSize: fonte.sm,
-    color: cores.primaria,
-  },
-  pendenteEstadoExpirado: {
-    backgroundColor: cores.erroFundo,
-  },
-  pendentePrazo: {
-    fontFamily: familia.medio,
-    fontSize: fonte.xs,
-    color: cores.alerta,
-    flexShrink: 1,
-  },
-  pendentePrazoExpirado: {
-    color: cores.erro,
+  secao: {
+    marginTop: espaco.sm,
   },
 });
