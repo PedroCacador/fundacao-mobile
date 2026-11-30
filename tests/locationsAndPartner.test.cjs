@@ -1,7 +1,11 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fonte } = require('./helpers/runtime.cjs');
-const { obterUrlsNavegacao } = fonte('utils/map.ts');
+const {
+  obterUrlsNavegacao,
+  obterUrlGeo,
+  sistemaEscolheONavegador,
+} = fonte('utils/map.ts');
 const { formatarCnpj, formatarHora } = fonte('utils/format.ts');
 
 test('obterUrlsNavegacao gera URLs válidas para Google Maps, Maps nativo e Waze', () => {
@@ -16,6 +20,19 @@ test('obterUrlsNavegacao gera URLs válidas para Google Maps, Maps nativo e Waze
   assert.ok(urls.waze.includes(encodeURIComponent(endereco)));
 
   assert.ok(urls.apple.includes(encodeURIComponent(endereco)));
+});
+test('no Android o link geo deixa o sistema oferecer os apps de navegação', () => {
+  const endereco = 'Rua Pedro Mestre, 120, Muriaé';
+
+  assert.equal(
+    obterUrlGeo(endereco),
+    `geo:0,0?q=${encodeURIComponent(endereco)}`
+  );
+
+  assert.equal(
+    sistemaEscolheONavegador(),
+    true
+  );
 });
 
 test('formatarCnpj aplica a máscara correta quando o CNPJ possui 14 dígitos', () => {

@@ -8,8 +8,12 @@ export interface UrlsNavegacao {
   waze: string;
 }
 
-export function obterUrlsNavegacao(endereco: string): UrlsNavegacao {
-  const enderecoCodificado = encodeURIComponent(endereco.trim());
+export function obterUrlsNavegacao(
+  endereco: string
+): UrlsNavegacao {
+  const enderecoCodificado = encodeURIComponent(
+    endereco.trim()
+  );
 
   return {
     google: `https://www.google.com/maps/search/?api=1&query=${enderecoCodificado}`,
@@ -21,22 +25,43 @@ export function obterUrlsNavegacao(endereco: string): UrlsNavegacao {
   };
 }
 
-export async function abrirNavegador(tipo: TipoNavegador, endereco: string): Promise<boolean> {
-  const urls = obterUrlsNavegacao(endereco);
-  const urlAlvo = urls[tipo];
+export function obterUrlGeo(endereco: string) {
+  return `geo:0,0?q=${encodeURIComponent(endereco.trim())}`;
+}
 
+export function sistemaEscolheONavegador() {
+  return Platform.OS === 'android';
+}
+
+async function abrirUrl(
+  url: string,
+  reserva: string
+): Promise<boolean> {
   try {
-    const podeAbrir = await Linking.canOpenURL(urlAlvo).catch(() => false);
-    if (podeAbrir) {
-      await Linking.openURL(urlAlvo);
-      return true;
-    }
-
-    // Fallback universal para Google Maps na web se aplicativo específico não responder
-    const urlFallback = urls.google;
-    await Linking.openURL(urlFallback);
+    await Linking.openURL(url);
     return true;
   } catch {
-    return false;
+    try {
+      await Linking.openURL(reserva);
+      return true;
+    } catch {
+      return false;
+    }
   }
+}
+
+export function abrirNoSistema(endereco: string) {
+  return abrirUrl(
+    obterUrlGeo(endereco),
+    obterUrlsNavegacao(endereco).google
+  );
+}
+
+export function abrirNavegador(
+  tipo: TipoNavegador,
+  endereco: string
+) {
+  const urls = obterUrlsNavegacao(endereco);
+
+  return abrirUrl(urls[tipo], urls.google);
 }
