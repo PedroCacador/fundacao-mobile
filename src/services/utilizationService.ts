@@ -66,18 +66,13 @@ export const utilizationService = {
     return requisitar<Utilizacao>(`/validacao/${encodeURIComponent(limpo)}`);
   },
 
-  decidirUtilizacao(codigo: string, acao: DecisaoStatus, motivo?: string) {
-    const limpo = codigo.trim();
-    if (!limpo) {
-      throw new Error('Informe o código do resgate para registrar a decisão.');
-    }
-
+  decidirUtilizacao(id: number, acao: DecisaoStatus, motivo?: string) {
     const decisao = acao === 'APROVADA' ? 'aprovar' : 'reprovar';
     const corpo: DecisaoUtilizacaoPayload = {
       canal_validacao: 'APP_CONVENIADO',
       ...(motivo ? { motivo } : {}),
     };
-    return requisitar<Utilizacao>(`/validacao/${encodeURIComponent(limpo)}/${decisao}`, {
+    return requisitar<Utilizacao>(`/validacao/${id}/${decisao}`, {
       metodo: 'POST',
       corpo,
     });
