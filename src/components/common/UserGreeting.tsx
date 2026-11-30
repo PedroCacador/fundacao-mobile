@@ -66,12 +66,12 @@ export function UserGreeting({
 
 const styles = StyleSheet.create({
   compacto: {
-    marginBottom: espaco.lg,
+    marginBottom: espaco.md,
   },
   olaCompacto: {
     fontFamily: familia.tituloMedio,
-    fontSize: fonte.lg,
-    lineHeight: 20,
+    fontSize: fonte.xl,
+    lineHeight: 24,
     color: cores.texto,
   },
   linha: {
