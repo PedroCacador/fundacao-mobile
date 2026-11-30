@@ -4,12 +4,12 @@ import { CampaignCard } from '../../components/campaign/CampaignCard';
 import { Screen } from '../../components/common/Screen';
 import { SectionHeader } from '../../components/common/SectionHeader';
 import { EmptyState, ErrorMessage, Loading } from '../../components/common/StateMessage';
-import { SummaryCard } from '../../components/common/SummaryCard';
 import { TopBar } from '../../components/common/TopBar';
 import { UserGreeting } from '../../components/common/UserGreeting';
 import { PendingRedemptionCard } from '../../components/home/PedingRedemptionCard';
+import { WelcomeBanner } from '../../components/home/WelcomeBanner';
 import { TabScreenProps } from '../../navigation/types';
-import { cores, coresCategoria, espaco, familia, fonte } from '../../theme';
+import { cores, espaco, familia, fonte } from '../../theme';
 import { useHomeViewModel } from '../../viewmodels/useHomeViewModel';
 export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
   const {
@@ -30,23 +30,11 @@ export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
     <Screen atualizando={atualizando} aoAtualizar={recarregar}>
       <TopBar />
       <UserGreeting nome={nome} cargo="" tamanhoFoto={0} compacto />
-      <SummaryCard
-        titulo="Resumo dos seus benefícios"
-        horizontal
-        itens={[
-          {
-            icone: 'gift',
-            valor: carregando ? '-' : resumo.disponiveis,
-            rotulo: 'benefícios disponíveis',
-          },
-          {
-            icone: 'map-pin',
-            valor: carregando ? '-' : resumo.locais,
-            rotulo: 'conveniados',
-            cor: coresCategoria.verde.cor,
-            fundo: coresCategoria.verde.fundo,
-          },
-        ]}
+      <WelcomeBanner
+        beneficios={resumo.disponiveis}
+        conveniados={resumo.locais}
+        carregando={carregando}
+        aoVerBeneficios={() => navigation.navigate('Wallet')}
       />
       {erroPendentes || pendentes.length > 0 ? (
         <View style={styles.secao}>
