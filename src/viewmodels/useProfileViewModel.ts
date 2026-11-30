@@ -1,7 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Constants from 'expo-constants';
 import { NomeIcone } from '../models/Icon';
 import { useAuth, useUsuario } from '../context/AuthContext';
+import { benefitService } from '../services/benefitService';
+import { categoriasDoConveniado } from '../utils/benefit';
 import { formatarData, formatarTelefone, lerData } from '../utils/format';
 
 export interface CampoPerfil {
@@ -27,6 +29,24 @@ export function useProfileViewModel() {
   const colaborador = usuario.colaborador;
   const conveniado = usuario.conveniado;
   const ehColaborador = usuario.escopo === 'COLABORADOR';
+  const conveniadoId = conveniado?.id;
+  const [categorias, setCategorias] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!conveniadoId) return;
+    let ativo = true;
+    benefitService
+      .buscarConveniadoPorId(conveniadoId)
+      .then((dados) => {
+        if (ativo) setCategorias(categoriasDoConveniado(dados).join(', ') || 'Não informada');
+      })
+      .catch(() => {
+        if (ativo) setCategorias('Não informada');
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [conveniadoId]);
 
   const dadosPerfil = useMemo(
     () =>
@@ -35,7 +55,11 @@ export function useProfileViewModel() {
             { icone: 'store', rotulo: 'Nome fantasia', valor: conveniado.nome_fantasia },
             { icone: 'building', rotulo: 'Razão social', valor: conveniado.razao_social },
             { icone: 'id-card', rotulo: 'CNPJ', valor: conveniado.cnpj },
-            { icone: 'tag', rotulo: 'Categoria', valor: conveniado.categoria ?? 'Outros' },
+            {
+              icone: 'tag',
+              rotulo: categorias?.includes(',') ? 'Categorias' : 'Categoria',
+              valor: categorias ?? 'Carregando...',
+            },
             { icone: 'map-pin', rotulo: 'Endereço', valor: conveniado.endereco },
             { icone: 'user', rotulo: 'Responsável', valor: usuario.nome },
             { icone: 'mail', rotulo: 'E-mail', valor: usuario.email },
@@ -53,7 +77,7 @@ export function useProfileViewModel() {
               : null,
             { icone: 'mail', rotulo: 'E-mail', valor: usuario.email },
           ]),
-    [usuario, colaborador, conveniado],
+    [usuario, colaborador, conveniado, categorias],
   );
 
   const dadosConta = useMemo(
