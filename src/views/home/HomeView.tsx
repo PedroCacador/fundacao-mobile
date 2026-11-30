@@ -6,7 +6,7 @@ import { SectionHeader } from '../../components/common/SectionHeader';
 import { EmptyState, ErrorMessage, Loading } from '../../components/common/StateMessage';
 import { TopBar } from '../../components/common/TopBar';
 import { UserGreeting } from '../../components/common/UserGreeting';
-import { PendingRedemptionCard } from '../../components/home/PedingRedemptionCard';
+import { PendingRedemptionCard } from '../../components/home/PendingRedemptionCard';
 import { WelcomeBanner } from '../../components/home/WelcomeBanner';
 import { TabScreenProps } from '../../navigation/types';
 import { cores, espaco, familia, fonte } from '../../theme';
