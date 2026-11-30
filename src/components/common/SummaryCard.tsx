@@ -1,8 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { cores, espaco, familia, fonte, raio } from '../../theme';
-import { Icone, IconBox, NomeIcone } from './Icon';
-
+import { IconBox, NomeIcone } from './Icon';
 export interface ItemResumo {
   icone: NomeIcone;
   valor: string | number;
@@ -11,14 +10,38 @@ export interface ItemResumo {
   fundo?: string;
   largo?: boolean;
 }
-
 interface SummaryCardProps {
   titulo?: string;
   itens: ItemResumo[];
-  slogan?: 'texto' | 'caixa' | 'nenhum';
+  horizontal?: boolean;
 }
-
-export function SummaryCard({ titulo, itens, slogan = 'texto' }: SummaryCardProps) {
+export function SummaryCard({ titulo, itens, horizontal = false }: SummaryCardProps) {
+  if (horizontal) {
+    return (
+      <View style={[styles.card, styles.cardHorizontal]}>
+        {titulo ? <Text style={[styles.titulo, styles.tituloHorizontal]}>{titulo}</Text> : null}
+        <View style={styles.linha}>
+          {itens.map((item, indice) => (
+            <View key={item.rotulo} style={[styles.itemHorizontal, indice > 0 && styles.divisor]}>
+              <IconBox
+                nome={item.icone}
+                cor={item.cor ?? cores.primaria}
+                fundo={item.fundo ?? cores.primariaClara}
+                tamanho={38}
+                redondo
+              />
+              <View style={styles.textosHorizontal}>
+                <Text style={styles.valorHorizontal} numberOfLines={1}>
+                  {item.valor}
+                </Text>
+                <Text style={styles.rotuloHorizontal}>{item.rotulo}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={styles.card}>
       {titulo ? <Text style={styles.titulo}>{titulo}</Text> : null}
@@ -41,22 +64,10 @@ export function SummaryCard({ titulo, itens, slogan = 'texto' }: SummaryCardProp
             <Text style={styles.rotulo}>{item.rotulo}</Text>
           </View>
         ))}
-        {slogan !== 'nenhum' ? (
-          <View style={[styles.slogan, slogan === 'caixa' ? styles.sloganCaixa : styles.divisor]}>
-            {slogan === 'caixa' ? (
-              <View style={styles.sloganIcone}>
-                <Icone nome="heart" tamanho={14} cor={cores.primaria} />
-              </View>
-            ) : null}
-            <Text style={styles.sloganTexto}>Mais benefícios, mais para você.</Text>
-            <View style={styles.sloganTraco} />
-          </View>
-        ) : null}
       </View>
     </View>
   );
 }
-
 const styles = StyleSheet.create({
   card: {
     backgroundColor: cores.azulSuave,
@@ -68,6 +79,39 @@ const styles = StyleSheet.create({
     paddingHorizontal: espaco.sm,
     marginBottom: espaco.lg,
     overflow: 'hidden',
+  },
+  cardHorizontal: {
+    paddingTop: espaco.md,
+    paddingBottom: espaco.md,
+    paddingHorizontal: espaco.md,
+  },
+  tituloHorizontal: {
+    fontFamily: familia.titulo,
+    fontSize: fonte.base,
+    marginBottom: espaco.sm,
+    marginLeft: 0,
+  },
+  itemHorizontal: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaco.sm,
+    paddingHorizontal: espaco.sm,
+  },
+  textosHorizontal: {
+    flex: 1,
+  },
+  valorHorizontal: {
+    fontFamily: familia.titulo,
+    fontSize: fonte.xl,
+    lineHeight: 22,
+    color: cores.texto,
+  },
+  rotuloHorizontal: {
+    fontFamily: familia.regular,
+    fontSize: fonte.xs,
+    lineHeight: 14,
+    color: cores.textoSecundario,
   },
   titulo: {
     fontFamily: familia.semi,
@@ -105,38 +149,5 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     color: cores.textoSecundario,
     textAlign: 'center',
-  },
-  slogan: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingLeft: espaco.md,
-    gap: espaco.sm,
-  },
-  sloganCaixa: {
-    backgroundColor: cores.primariaClara,
-    borderRadius: raio.md,
-    marginLeft: espaco.sm,
-    paddingVertical: espaco.sm,
-    paddingRight: espaco.xs,
-  },
-  sloganIcone: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: cores.branco,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sloganTexto: {
-    fontFamily: familia.medio,
-    fontSize: fonte.sm,
-    lineHeight: 16,
-    color: cores.primariaSuave,
-  },
-  sloganTraco: {
-    width: 28,
-    height: 3,
-    borderRadius: 2,
-    backgroundColor: cores.primariaTraco,
   },
 });
