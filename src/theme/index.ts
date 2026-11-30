@@ -15,6 +15,7 @@ export const cores = {
   bordaCampo: '#B9C7E0',
   decoracao: '#E9F0FA',
   branco: '#FFFFFF',
+  preto: '#000000',
   sucesso: '#1F8A4C',
   sucessoFundo: '#DFF4E6',
   alerta: '#A86A12',
