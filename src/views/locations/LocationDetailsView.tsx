@@ -1,42 +1,53 @@
+
 import React from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BackHeader } from '../../components/common/BackHeader';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
 import { Chip } from '../../components/common/Chip';
 import { IconBox, Icone } from '../../components/common/Icon';
+import {
+  OptionsModal,
+  type OpcaoDialogo,
+} from '../../components/common/OptionsModal';
 import { Screen } from '../../components/common/Screen';
 import { SectionCard } from '../../components/common/SectionCard';
-import { EmptyState, ErrorMessage, Loading } from '../../components/common/StateMessage';
-import { RootScreenProps } from '../../navigation/types';
+import {
+  EmptyState,
+  ErrorMessage,
+  Loading,
+} from '../../components/common/StateMessage';
+import type { RootScreenProps } from '../../navigation/types';
 import { cores, espaco, familia, fonte, raio } from '../../theme';
 import { categoriasDoConveniado } from '../../utils/benefit';
 import { estiloCategoria } from '../../utils/category';
-import { formatarCnpj, formatarMoeda } from '../../utils/format';
-import { abrirNavegador, TipoNavegador } from '../../utils/map';
+import type { TipoNavegador } from '../../utils/map';
 import { useLocationDetailsViewModel } from '../../viewmodels/useLocationDetailsViewModel';
+
+const navegadores: OpcaoDialogo<TipoNavegador>[] = [
+  { chave: 'google', titulo: 'Google Maps', icone: 'map-pin' },
+  { chave: 'apple', titulo: 'Apple Maps', icone: 'map' },
+  { chave: 'waze', titulo: 'Waze', icone: 'navigation' },
+];
 
 export default function LocationDetailsView({
   navigation,
   route,
 }: RootScreenProps<'LocationDetails'>) {
-  const { conveniadoId } = route.params;
-  const { conveniado, beneficiosAtivos, categorias, carregando, erro, recarregar } =
-    useLocationDetailsViewModel(conveniadoId);
-
-  const handleNavegacao = async (tipo: TipoNavegador) => {
-    if (!conveniado?.endereco) {
-      Alert.alert('Endereço indisponível', 'Este estabelecimento não possui endereço cadastrado.');
-      return;
-    }
-    const sucesso = await abrirNavegador(tipo, conveniado.endereco);
-    if (!sucesso) {
-      Alert.alert(
-        'Não foi possível abrir o mapa',
-        'Verifique se você possui o aplicativo de mapas instalado no aparelho.',
-      );
-    }
-  };
+  const {
+    conveniado,
+    beneficiosAtivos,
+    categorias,
+    carregando,
+    erro,
+    recarregar,
+    temEndereco,
+    comoChegar,
+    escolhaAberta,
+    fecharEscolha,
+    abrirApp,
+    erroMapa,
+  } = useLocationDetailsViewModel(route.params.conveniadoId);
 
   if (carregando) {
     return (
@@ -52,10 +63,13 @@ export default function LocationDetailsView({
       <Screen>
         <BackHeader titulo="Detalhes do Local" />
         {erro ? (
-          <ErrorMessage mensagem={erro} aoTentarDeNovo={recarregar} />
+          <ErrorMessage
+            mensagem={erro}
+            aoTentarDeNovo={recarregar}
+          />
         ) : (
           <EmptyState
-            icone="store"
+            icone="map-pin"
             titulo="Estabelecimento não encontrado"
             texto="O estabelecimento solicitado não foi localizado ou não está mais ativo."
           />
@@ -64,14 +78,14 @@ export default function LocationDetailsView({
     );
   }
 
-  const categoriaPrincipal = categoriasDoConveniado(conveniado)[0] ?? 'Outros';
-  const estiloPrincipal = estiloCategoria(categoriaPrincipal);
+  const estiloPrincipal = estiloCategoria(
+    categoriasDoConveniado(conveniado)[0] ?? 'Outros'
+  );
 
   return (
     <Screen>
       <BackHeader titulo="Detalhes do Local" />
 
-      {/* CARTÃO PRINCIPAL DE IDENTIFICAÇÃO DO CONVENIADO */}
       <Card estilo={styles.cardPrincipal}>
         <View style={styles.topoPrincipal}>
           <IconBox
@@ -82,109 +96,96 @@ export default function LocationDetailsView({
           />
 
           <View style={styles.identificacaoTextos}>
-            <Text style={styles.nomeFantasia}>{conveniado.nome_fantasia}</Text>
-            {conveniado.razao_social && conveniado.razao_social !== conveniado.nome_fantasia ? (
-              <Text style={styles.razaoSocial}>{conveniado.razao_social}</Text>
+            <Text style={styles.nomeFantasia}>
+              {conveniado.nome_fantasia}
+            </Text>
+
+            {conveniado.razao_social &&
+            conveniado.razao_social !== conveniado.nome_fantasia ? (
+              <Text style={styles.razaoSocial}>
+                {conveniado.razao_social}
+              </Text>
             ) : null}
+
             <View style={styles.badgeAtivo}>
               <View style={styles.pontoVerde} />
-              <Text style={styles.textoBadgeAtivo}>Estabelecimento Conveniado Ativo</Text>
+              <Text style={styles.textoBadgeAtivo}>
+                Estabelecimento Conveniado Ativo
+              </Text>
             </View>
           </View>
         </View>
 
         <View style={styles.divisoria} />
 
-        {/* DETALHES DE CADASTRO E ENDEREÇO */}
         <View style={styles.linhasInfo}>
           <View style={styles.linhaInfo}>
-            <Icone nome="map-pin" tamanho={18} cor={cores.primaria} />
+            <Icone
+              nome="map-pin"
+              tamanho={18}
+              cor={cores.primaria}
+            />
+
             <View style={styles.textosLinha}>
               <Text style={styles.rotuloInfo}>Endereço</Text>
-              <Text style={styles.valorInfo}>{conveniado.endereco}</Text>
+              <Text style={styles.valorInfo}>
+                {conveniado.endereco}
+              </Text>
             </View>
           </View>
 
-          {conveniado.cnpj ? (
-            <View style={styles.linhaInfo}>
-              <Icone nome="id-card" tamanho={18} cor={cores.primaria} />
-              <View style={styles.textosLinha}>
-                <Text style={styles.rotuloInfo}>CNPJ</Text>
-                <Text style={styles.valorInfo}>{formatarCnpj(conveniado.cnpj)}</Text>
-              </View>
-            </View>
-          ) : null}
-
           {conveniado.telefone ? (
             <View style={styles.linhaInfo}>
-              <Icone nome="phone" tamanho={18} cor={cores.primaria} />
+              <Icone
+                nome="phone"
+                tamanho={18}
+                cor={cores.primaria}
+              />
+
               <View style={styles.textosLinha}>
                 <Text style={styles.rotuloInfo}>Telefone</Text>
-                <Text style={styles.valorInfo}>{conveniado.telefone}</Text>
+                <Text style={styles.valorInfo}>
+                  {conveniado.telefone}
+                </Text>
               </View>
             </View>
           ) : null}
         </View>
+
+        {categorias.length > 0 ? (
+          <View style={styles.categorias}>
+            {categorias.map((categoria) => {
+              const estilo = estiloCategoria(categoria);
+
+              return (
+                <Chip
+                  key={categoria}
+                  texto={categoria}
+                  icone={estilo.icone}
+                  cor={estilo.cor}
+                  fundo={estilo.fundo}
+                />
+              );
+            })}
+          </View>
+        ) : null}
       </Card>
 
-      {/* CATEGORIAS VINCULADAS */}
-      <SectionCard
-        recuado
-        icone="tag"
-        titulo="Categorias vinculadas"
-        subtitulo="Áreas de atuação e categorias deste parceiro conveniado:"
-      >
-        <View style={styles.chipsContainer}>
-          {categorias.map((cat) => {
-            const estilo = estiloCategoria(cat);
-            return (
-              <Chip
-                key={cat}
-                texto={cat}
-                icone={estilo.icone}
-                cor={estilo.cor}
-                fundo={estilo.fundo}
-              />
-            );
-          })}
-        </View>
-      </SectionCard>
-
-      {/* NAVEGAÇÃO EXTERNA (MAPAS) */}
-      <SectionCard
-        recuado
-        icone="map"
+      <Button
         titulo="Como chegar"
-        subtitulo="Abra sua rota diretamente no seu aplicativo de navegação favorito:"
-      >
-        <View style={styles.botoesNavegacao}>
-          <Button
-            titulo="Google Maps"
-            variante="secundaria"
-            icone="map-pin"
-            aoPressionar={() => handleNavegacao('google')}
-            estilo={styles.botaoMapa}
-          />
-          <Button
-            titulo="Maps (Nativo)"
-            variante="secundaria"
-            icone="map"
-            aoPressionar={() => handleNavegacao('apple')}
-            estilo={styles.botaoMapa}
-          />
-          <Button
-            titulo="Waze"
-            variante="secundaria"
-            icone="navigation"
-            aoPressionar={() => handleNavegacao('waze')}
-            estilo={styles.botaoMapa}
-          />
-        </View>
-      </SectionCard>
+        icone="navigation"
+        aoPressionar={() => void comoChegar()}
+        desabilitado={!temEndereco}
+        estilo={styles.comoChegar}
+      />
 
-      {/* BENEFÍCIOS ATIVOS DISPONÍVEIS NESTE LOCAL */}
+      {erroMapa ? (
+        <View style={styles.erroMapa}>
+          <ErrorMessage mensagem={erroMapa} />
+        </View>
+      ) : null}
+
       <SectionCard
-        recuado
         icone="gift"
         titulo="Benefícios disponíveis"
         subtitulo="Benefícios ativos que você pode usufruir neste estabelecimento:"
@@ -205,31 +206,47 @@ export default function LocationDetailsView({
                     beneficioId: beneficio.id,
                   })
                 }
-                style={({ pressed }) => [styles.cardBeneficio, pressed && styles.cardPressionado]}
+                accessibilityRole="button"
+                accessibilityLabel={beneficio.nome}
+                style={({ pressed }) => [
+                  styles.cardBeneficio,
+                  pressed && styles.cardPressionado,
+                ]}
               >
-                <View style={styles.beneficioEsquerda}>
-                  <IconBox nome="gift" tamanho={44} cor={cores.primaria} fundo={cores.primariaClara} />
-                  <View style={styles.beneficioTextos}>
-                    <Text style={styles.beneficioNome}>{beneficio.nome}</Text>
-                    {beneficio.descricao ? (
-                      <Text style={styles.beneficioDescricao} numberOfLines={2}>
-                        {beneficio.descricao}
-                      </Text>
-                    ) : null}
-                    <Text style={styles.beneficioValor}>
-                      {beneficio.tipo_beneficio === 'PERCENTUAL'
-                        ? `${beneficio.valor}% de desconto`
-                        : formatarMoeda(beneficio.valor)}
+                <View style={styles.beneficioTextos}>
+                  <Text style={styles.beneficioNome}>
+                    {beneficio.nome}
+                  </Text>
+
+                  {beneficio.descricao ? (
+                    <Text
+                      style={styles.beneficioDescricao}
+                      numberOfLines={2}
+                    >
+                      {beneficio.descricao}
                     </Text>
-                  </View>
+                  ) : null}
                 </View>
 
-                <Icone nome="chevron-right" tamanho={20} cor={cores.textoFraco} />
+                <Icone
+                  nome="chevron-right"
+                  tamanho={20}
+                  cor={cores.textoFraco}
+                />
               </Pressable>
             ))}
           </View>
         )}
       </SectionCard>
+
+      <OptionsModal
+        aberto={escolhaAberta}
+        titulo="Como chegar"
+        mensagem="Escolha o aplicativo para abrir a rota até o estabelecimento."
+        opcoes={navegadores}
+        aoEscolher={(tipo) => void abrirApp(tipo)}
+        aoCancelar={fecharEscolha}
+      />
     </Screen>
   );
 }
@@ -301,16 +318,16 @@ const styles = StyleSheet.create({
     fontSize: fonte.sm,
     color: cores.texto,
   },
-  chipsContainer: {
+  categorias: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: espaco.sm,
   },
-  botoesNavegacao: {
-    gap: espaco.sm,
+  comoChegar: {
+    marginBottom: espaco.md,
   },
-  botaoMapa: {
-    width: '100%',
+  erroMapa: {
+    marginBottom: espaco.md,
   },
   listaBeneficios: {
     gap: espaco.sm,
@@ -318,7 +335,7 @@ const styles = StyleSheet.create({
   cardBeneficio: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: espaco.md,
     padding: espaco.md,
     borderRadius: raio.md,
     borderWidth: 1,
@@ -327,12 +344,6 @@ const styles = StyleSheet.create({
   },
   cardPressionado: {
     opacity: 0.8,
-  },
-  beneficioEsquerda: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espaco.md,
-    flex: 1,
   },
   beneficioTextos: {
     flex: 1,
@@ -348,11 +359,5 @@ const styles = StyleSheet.create({
     fontSize: fonte.xs,
     color: cores.textoSecundario,
     lineHeight: 16,
-  },
-  beneficioValor: {
-    fontFamily: familia.semi,
-    fontSize: fonte.xs,
-    color: cores.primaria,
-    marginTop: 2,
   },
 });
