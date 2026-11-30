@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { cores, espaco, familia, fonte, raio } from '../../theme';
@@ -48,21 +47,11 @@ function ModalContent({
   };
 
   return (
-    <View
-      style={styles.cartao}
-      accessibilityViewIsModal
-      accessibilityLabel="Filtrar por Categoria"
-    >
+    <View style={styles.cartao} accessibilityViewIsModal accessibilityLabel="Filtrar por Categoria">
       <View style={styles.cabecalho}>
         <View style={styles.cabecalhoIcone}>
-          <IconBox
-            nome="filter"
-            tamanho={40}
-            cor={cores.primaria}
-            fundo={cores.primariaClara}
-          />
+          <IconBox nome="filter" tamanho={40} cor={cores.primaria} fundo={cores.primariaClara} />
         </View>
-
         <View style={styles.cabecalhoTextos}>
           <Text accessibilityRole="header" style={styles.titulo}>
             Filtrar por Categoria
@@ -79,33 +68,20 @@ function ModalContent({
         showsVerticalScrollIndicator={false}
       >
         <Pressable
-          style={[
-            styles.opcaoItem,
-            selecionada === TODAS_CATEGORIAS && styles.opcaoItemAtivo,
-          ]}
+          style={[styles.opcaoItem, selecionada === TODAS_CATEGORIAS && styles.opcaoItemAtivo]}
           onPress={() => setSelecionada(TODAS_CATEGORIAS)}
         >
           <View style={styles.opcaoEsquerda}>
             <IconBox
               nome="store"
               tamanho={36}
-              cor={
-                selecionada === TODAS_CATEGORIAS
-                  ? cores.primaria
-                  : cores.textoSecundario
-              }
-              fundo={
-                selecionada === TODAS_CATEGORIAS
-                  ? cores.primariaClara
-                  : cores.azulSuave
-              }
+              cor={selecionada === TODAS_CATEGORIAS ? cores.primaria : cores.textoSecundario}
+              fundo={selecionada === TODAS_CATEGORIAS ? cores.primariaClara : cores.azulSuave}
             />
-
             <Text
               style={[
                 styles.opcaoTexto,
-                selecionada === TODAS_CATEGORIAS &&
-                  styles.opcaoTextoAtivo,
+                selecionada === TODAS_CATEGORIAS && styles.opcaoTextoAtivo,
               ]}
             >
               Todas as categorias
@@ -115,56 +91,29 @@ function ModalContent({
           <View
             style={[
               styles.circuloSelecao,
-              selecionada === TODAS_CATEGORIAS &&
-                styles.circuloSelecaoAtivo,
+              selecionada === TODAS_CATEGORIAS && styles.circuloSelecaoAtivo,
             ]}
           >
-            {selecionada === TODAS_CATEGORIAS && (
-              <View style={styles.pontoSelecao} />
-            )}
+            {selecionada === TODAS_CATEGORIAS && <View style={styles.pontoSelecao} />}
           </View>
         </Pressable>
 
         {categorias.map((cat) => {
           const estilo = estiloCategoria(cat);
           const ativo = selecionada === cat;
-
           return (
             <Pressable
               key={cat}
-              style={[
-                styles.opcaoItem,
-                ativo && styles.opcaoItemAtivo,
-              ]}
+              style={[styles.opcaoItem, ativo && styles.opcaoItemAtivo]}
               onPress={() => setSelecionada(cat)}
             >
               <View style={styles.opcaoEsquerda}>
-                <IconBox
-                  nome={estilo.icone}
-                  tamanho={36}
-                  cor={estilo.cor}
-                  fundo={estilo.fundo}
-                />
-
-                <Text
-                  style={[
-                    styles.opcaoTexto,
-                    ativo && styles.opcaoTextoAtivo,
-                  ]}
-                >
-                  {cat}
-                </Text>
+                <IconBox nome={estilo.icone} tamanho={36} cor={estilo.cor} fundo={estilo.fundo} />
+                <Text style={[styles.opcaoTexto, ativo && styles.opcaoTextoAtivo]}>{cat}</Text>
               </View>
 
-              <View
-                style={[
-                  styles.circuloSelecao,
-                  ativo && styles.circuloSelecaoAtivo,
-                ]}
-              >
-                {ativo && (
-                  <View style={styles.pontoSelecao} />
-                )}
+              <View style={[styles.circuloSelecao, ativo && styles.circuloSelecaoAtivo]}>
+                {ativo && <View style={styles.pontoSelecao} />}
               </View>
             </Pressable>
           );
@@ -172,11 +121,7 @@ function ModalContent({
       </ScrollView>
 
       <View style={styles.rodape}>
-        <Button
-          titulo="Filtrar"
-          variante="primaria"
-          aoPressionar={handleFiltrar}
-        />
+        <Button titulo="Filtrar" variante="primaria" aoPressionar={handleFiltrar} />
 
         <View style={styles.botoesSecundarios}>
           <Button
@@ -185,7 +130,6 @@ function ModalContent({
             aoPressionar={handleLimpar}
             estilo={styles.botaoMeio}
           />
-
           <Button
             titulo="Voltar"
             variante="secundaria"
@@ -207,12 +151,7 @@ export function CategoryFilterModal({
   aoVoltar,
 }: CategoryFilterModalProps) {
   return (
-    <Modal
-      visible={aberto}
-      transparent
-      animationType="fade"
-      onRequestClose={aoVoltar}
-    >
+    <Modal visible={aberto} transparent animationType="fade" onRequestClose={aoVoltar}>
       <View style={styles.fundo}>
         {aberto ? (
           <ModalContent

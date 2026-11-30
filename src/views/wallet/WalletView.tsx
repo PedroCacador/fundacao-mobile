@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { BenefitCard } from '../../components/benefit/BenefitCard';
 import { CategoryFilterModal } from '../../components/common/CategoryFilterModal';
 import { Header } from '../../components/common/Header';
+import { ResultCount } from '../../components/common/ResultCount';
 import { Screen } from '../../components/common/Screen';
 import { SearchBar } from '../../components/common/SearchBar';
 import { EmptyState, ErrorMessage, Loading } from '../../components/common/StateMessage';
@@ -29,13 +30,14 @@ export default function WalletView({ navigation }: TabScreenProps<'Wallet'>) {
     atualizando,
     erro,
     recarregar,
+    momento,
     erroUtilizacoes,
     tentarUtilizacoes,
   } = useWalletViewModel();
 
   return (
     <Screen atualizando={atualizando} aoAtualizar={recarregar}>
-      <TopBar voltar perfil />
+      <TopBar voltar />
       <Header
         icone="gift"
         titulo="Benefícios"
@@ -74,24 +76,27 @@ export default function WalletView({ navigation }: TabScreenProps<'Wallet'>) {
           }
         />
       ) : (
-        lista.map((entrada) => (
-          <BenefitCard
-            key={entrada.chave}
-            item={entrada.catalogo}
-            ultimaUtilizacao={entrada.ultimaUtilizacao}
-            aoPressionar={() =>
-              navigation.navigate('BenefitDetails', {
-                beneficioId: entrada.catalogo.beneficio.id,
-              })
-            }
-            aoVerRegras={() =>
-              navigation.navigate('BenefitDetails', {
-                beneficioId: entrada.catalogo.beneficio.id,
-                aba: 'REGRAS',
-              })
-            }
+        <>
+          <ResultCount
+            quantidade={lista.length}
+            singular="benefício encontrado"
+            pluralTexto="benefícios encontrados"
           />
-        ))
+          {lista.map((entrada) => (
+            <BenefitCard
+              key={entrada.chave}
+              item={entrada.catalogo}
+              uso={entrada.uso}
+              restantes={entrada.restantes}
+              momento={momento}
+              aoPressionar={() =>
+                navigation.navigate('BenefitDetails', {
+                  beneficioId: entrada.catalogo.beneficio.id,
+                })
+              }
+            />
+          ))}
+        </>
       )}
 
       <CategoryFilterModal

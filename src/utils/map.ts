@@ -8,12 +8,8 @@ export interface UrlsNavegacao {
   waze: string;
 }
 
-export function obterUrlsNavegacao(
-  endereco: string
-): UrlsNavegacao {
-  const enderecoCodificado = encodeURIComponent(
-    endereco.trim()
-  );
+export function obterUrlsNavegacao(endereco: string): UrlsNavegacao {
+  const enderecoCodificado = encodeURIComponent(endereco.trim());
 
   return {
     google: `https://www.google.com/maps/search/?api=1&query=${enderecoCodificado}`,
@@ -33,10 +29,7 @@ export function sistemaEscolheONavegador() {
   return Platform.OS === 'android';
 }
 
-async function abrirUrl(
-  url: string,
-  reserva: string
-): Promise<boolean> {
+async function abrirUrl(url: string, reserva: string): Promise<boolean> {
   try {
     await Linking.openURL(url);
     return true;
@@ -51,17 +44,10 @@ async function abrirUrl(
 }
 
 export function abrirNoSistema(endereco: string) {
-  return abrirUrl(
-    obterUrlGeo(endereco),
-    obterUrlsNavegacao(endereco).google
-  );
+  return abrirUrl(obterUrlGeo(endereco), obterUrlsNavegacao(endereco).google);
 }
 
-export function abrirNavegador(
-  tipo: TipoNavegador,
-  endereco: string
-) {
+export function abrirNavegador(tipo: TipoNavegador, endereco: string) {
   const urls = obterUrlsNavegacao(endereco);
-
   return abrirUrl(urls[tipo], urls.google);
 }

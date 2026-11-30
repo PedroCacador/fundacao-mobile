@@ -60,7 +60,6 @@ export async function requisitar<T>(caminho: string, opcoes: OpcoesRequisicao = 
       if (resposta.ok) throw new ApiError('O servidor retornou uma resposta inválida.', 502);
     }
 
-    // Uma resposta da conta anterior não pode invalidar ou alimentar a sessão atual.
     if (usaSessao && token && versaoRequisicao !== versaoSessao) {
       throw new ApiError('Solicitação cancelada após a troca de sessão.', -1);
     }

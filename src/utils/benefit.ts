@@ -113,6 +113,8 @@ export function filtrarBeneficios(
       categoria === null ||
       item.conveniados.some((conveniado) => categoriasDoConveniado(conveniado).includes(categoria));
     if (!naCategoria) return false;
-    return !alvo || contemTexto(item.beneficio.nome, alvo) || contemTexto(item.beneficio.descricao, alvo);
+    return (
+      !alvo || contemTexto(item.beneficio.nome, alvo) || contemTexto(item.beneficio.descricao, alvo)
+    );
   });
 }

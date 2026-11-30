@@ -41,11 +41,7 @@ export function SearchBar({ value, onChangeText, placeholder, filtroCategoria }:
             accessibilityRole="button"
             accessibilityLabel="Abrir filtro por categoria"
           >
-            <Icone
-              nome="filter"
-              tamanho={22}
-              cor={filtroAtivo ? cores.branco : cores.primaria}
-            />
+            <Icone nome="filter" tamanho={22} cor={filtroAtivo ? cores.branco : cores.primaria} />
             {filtroAtivo ? <View style={styles.pontoFiltroAtivo} /> : null}
           </Pressable>
         ) : null}

@@ -11,7 +11,7 @@ import { TabScreenProps } from '../../navigation/types';
 import { cores, coresCategoria, espaco, familia, fonte, raio, sombra } from '../../theme';
 import { useHomeViewModel } from '../../viewmodels/useHomeViewModel';
 import { Card } from '../../components/common/Card';
-import { formatarContador } from '../../utils/qrcode';
+import { formatarTempoRestante } from '../../utils/qrcode';
 import { IconBox, Icone } from '../../components/common/Icon';
 
 export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
@@ -34,7 +34,7 @@ export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
 
   return (
     <Screen atualizando={atualizando} aoAtualizar={recarregar}>
-      <TopBar perfil />
+      <TopBar />
 
       <UserGreeting nome={nome} cargo="" tamanhoFoto={0} compacto />
 
@@ -80,24 +80,14 @@ export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
                 ? 'Aguardando validação'
                 : restantes <= 0
                   ? 'QR Code expirado'
-                  : `Expira em: ${formatarContador(restantes)}`;
-            const parametros =
-              item.origem === 'CAMPANHA'
-                ? {
-                    itemCampanhaId: item.item_campanha_id ?? undefined,
-                    utilizacaoId: item.id,
-                  }
-                : {
-                    beneficioId: item.beneficio_id ?? undefined,
-                    utilizacaoId: item.id,
-                  };
+                  : `Expira em ${formatarTempoRestante(restantes)}`;
 
             return (
               <Card
                 key={item.id}
                 estilo={styles.pendente}
-                aoPressionar={() => navigation.navigate('GerarQrCode', parametros)}
-                rotuloAcessivel={`Abrir QR Code de ${item.beneficio_nome}`}
+                aoPressionar={() => navigation.navigate('QrCode', { utilizacaoId: item.id })}
+                rotuloAcessivel={`Exibir QR Code de ${item.beneficio_nome}`}
               >
                 <View style={styles.pendenteConteudo}>
                   <View style={styles.pendenteTopo}>
@@ -151,7 +141,7 @@ export default function HomeView({ navigation }: TabScreenProps<'Home'>) {
                       </Text>
                     </View>
                     <View style={styles.pendenteAbrir}>
-                      <Text style={styles.pendenteAbrirTexto}>Abrir QR Code</Text>
+                      <Text style={styles.pendenteAbrirTexto}>Exibir QR Code</Text>
                       <Icone nome="chevron-right" tamanho={17} cor={cores.primaria} />
                     </View>
                   </View>

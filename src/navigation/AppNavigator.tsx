@@ -104,7 +104,7 @@ export default function AppNavigator() {
           <Stack.Screen name="LocationDetails" component={LocationDetailsView} />
           <Stack.Screen name="Notifications" component={NotificationsView} />
           <Stack.Screen name="History" component={HistoryView} />
-          <Stack.Screen name="GerarQrCode" component={QrCodeView} />
+          <Stack.Screen name="QrCode" component={QrCodeView} />
         </>
       ) : (
         <>

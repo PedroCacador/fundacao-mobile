@@ -37,7 +37,6 @@ async function removerPreferencias(conta: ContaPreferencias | null) {
   if (conta) {
     await AsyncStorage.removeItem(chaveDaConta(conta));
   } else {
-    // Recuperação de marcador ausente/corrompido: só as nossas chaves conhecidas.
     const chaves = (await AsyncStorage.getAllKeys()).filter((chave) => PADRAO_CHAVE.test(chave));
     if (chaves.length) await AsyncStorage.multiRemove(chaves);
   }
@@ -50,7 +49,6 @@ export const storageService = {
       const anterior = await contaAtual();
       if (!anterior || chaveDaConta(anterior) !== chave) {
         await removerPreferencias(anterior);
-        // Só id/escopo para a limpeza; este marcador nunca autentica o usuário.
         await AsyncStorage.setItem(
           CHAVE_CONTA,
           JSON.stringify({ id: conta.id, escopo: conta.escopo }),
@@ -66,7 +64,6 @@ export const storageService = {
 
   salvarPreferencias(conta: ContaPreferencias, preferencias: PreferenciasConta): Promise<void> {
     const chave = chaveDaConta(conta);
-    // Construção explícita limita a persistência aos enums permitidos.
     const texto = JSON.stringify(normalizarPreferencias(preferencias));
     return executarEmOrdem(async () => {
       const atual = await contaAtual();
@@ -80,7 +77,6 @@ export const storageService = {
   limparConta(): Promise<void> {
     return executarEmOrdem(async () => {
       await removerPreferencias(await contaAtual());
-      // O marcador só sai depois dos dados, permitindo repetir uma limpeza com falha.
       await AsyncStorage.removeItem(CHAVE_CONTA);
     });
   },

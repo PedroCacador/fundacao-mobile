@@ -1,8 +1,6 @@
 import { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { AbaDetalhe } from '../models/Catalog';
-import type { ParametrosQr } from '../models/QrCode';
 
 export type TabParamList = {
   Home: undefined;
@@ -22,11 +20,11 @@ export type RootStackParamList = {
   ForgotPassword: undefined;
   Main: NavigatorScreenParams<TabParamList> | undefined;
   PartnerMain: NavigatorScreenParams<PartnerTabParamList> | undefined;
-  BenefitDetails: { beneficioId: number; aba?: AbaDetalhe };
+  BenefitDetails: { beneficioId: number };
   LocationDetails: { conveniadoId: number };
   Notifications: undefined;
   History: undefined;
-  GerarQrCode: ParametrosQr | undefined;
+  QrCode: { utilizacaoId: number };
   PartnerProfile: undefined;
 };
 
@@ -48,6 +46,6 @@ export type PartnerTabScreenProps<T extends keyof PartnerTabParamList> = Composi
 declare global {
   namespace ReactNavigation {
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-    interface RootParamList extends RootStackParamList { }
+    interface RootParamList extends RootStackParamList {}
   }
 }

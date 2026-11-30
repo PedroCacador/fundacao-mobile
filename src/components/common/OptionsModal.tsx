@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
-import type { NomeIcone } from './Icon';
+import { NomeIcone } from './Icon';
 
 export interface OpcaoDialogo<T extends string> {
   chave: T;
@@ -27,12 +27,7 @@ export function OptionsModal<T extends string>({
   aoCancelar,
 }: OptionsModalProps<T>) {
   return (
-    <Dialog
-      aberto={aberto}
-      titulo={titulo}
-      mensagem={mensagem}
-      aoFechar={aoCancelar}
-    >
+    <Dialog aberto={aberto} titulo={titulo} mensagem={mensagem} aoFechar={aoCancelar}>
       {opcoes.map((opcao) => (
         <Button
           key={opcao.chave}
@@ -42,12 +37,7 @@ export function OptionsModal<T extends string>({
           aoPressionar={() => aoEscolher(opcao.chave)}
         />
       ))}
-
-      <Button
-        titulo="Cancelar"
-        variante="secundaria"
-        aoPressionar={aoCancelar}
-      />
+      <Button titulo="Cancelar" variante="secundaria" aoPressionar={aoCancelar} />
     </Dialog>
   );
 }

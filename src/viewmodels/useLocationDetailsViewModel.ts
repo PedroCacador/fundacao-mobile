@@ -7,16 +7,20 @@ import {
   abrirNavegador,
   abrirNoSistema,
   sistemaEscolheONavegador,
-  type TipoNavegador,
+  TipoNavegador,
 } from '../utils/map';
+
 const ERRO_MAPA =
   'Não foi possível abrir o mapa. Verifique se há um aplicativo de mapas no aparelho.';
 
 export function useLocationDetailsViewModel(conveniadoId: number) {
-  const { itens, carregando: carregandoCatalogo, erro: erroCatalogo, recarregar: recarregarCatalogo } =
-    useCatalog();
+  const {
+    itens,
+    carregando: carregandoCatalogo,
+    erro: erroCatalogo,
+    recarregar: recarregarCatalogo,
+  } = useCatalog();
 
-  // Busca do conveniado presente no catálogo ativo
   const conveniadoCatalogo = useMemo(() => {
     for (const item of itens) {
       const achado = item.conveniados.find((c) => c.id === conveniadoId);
@@ -31,7 +35,6 @@ export function useLocationDetailsViewModel(conveniadoId: number) {
 
   const conveniado = conveniadoCatalogo ?? conveniadoManual;
 
-  // Benefícios ativos disponíveis neste local
   const beneficiosAtivos = useMemo(() => {
     const lista: Beneficio[] = [];
     for (const item of itens) {
@@ -44,7 +47,6 @@ export function useLocationDetailsViewModel(conveniadoId: number) {
     return lista;
   }, [itens, conveniadoId]);
 
-  // Lista de categorias do conveniado (suporte a N:N e categoria única)
   const categorias = useMemo(() => {
     if (!conveniado) return [];
     return categoriasDoConveniado(conveniado);
@@ -95,44 +97,31 @@ export function useLocationDetailsViewModel(conveniadoId: number) {
     }
   }, [conveniadoId, recarregarCatalogo]);
 
-const [escolhaAberta, setEscolhaAberta] = useState(false);
-const [erroMapa, setErroMapa] = useState<string | null>(null);
+  const [escolhaAberta, setEscolhaAberta] = useState(false);
+  const [erroMapa, setErroMapa] = useState<string | null>(null);
+  const endereco = conveniado?.endereco ?? '';
 
-const endereco = conveniado?.endereco ?? '';
-
-const comoChegar = useCallback(async () => {
-  if (!endereco) return;
-
-  setErroMapa(null);
-
-  if (!sistemaEscolheONavegador()) {
-    setEscolhaAberta(true);
-    return;
-  }
-
-  if (!(await abrirNoSistema(endereco))) {
-    setErroMapa(ERRO_MAPA);
-  }
-}, [endereco]);
-
-const fecharEscolha = useCallback(() => {
-  setEscolhaAberta(false);
-}, []);
-
-const abrirApp = useCallback(
-  async (tipo: TipoNavegador) => {
-    setEscolhaAberta(false);
-
-    if (!(await abrirNavegador(tipo, endereco))) {
-      setErroMapa(ERRO_MAPA);
+  const comoChegar = useCallback(async () => {
+    if (!endereco) return;
+    setErroMapa(null);
+    if (!sistemaEscolheONavegador()) {
+      setEscolhaAberta(true);
+      return;
     }
-  },
-  [endereco],
-);
+    if (!(await abrirNoSistema(endereco))) setErroMapa(ERRO_MAPA);
+  }, [endereco]);
 
-const carregando =
-  (carregandoCatalogo && !conveniado) ||
-  (carregandoConveniado && !conveniado);
+  const fecharEscolha = useCallback(() => setEscolhaAberta(false), []);
+
+  const abrirApp = useCallback(
+    async (tipo: TipoNavegador) => {
+      setEscolhaAberta(false);
+      if (!(await abrirNavegador(tipo, endereco))) setErroMapa(ERRO_MAPA);
+    },
+    [endereco],
+  );
+
+  const carregando = (carregandoCatalogo && !conveniado) || (carregandoConveniado && !conveniado);
   const erro = erroConveniado || (itens.length === 0 ? erroCatalogo : null);
 
   return {
@@ -149,4 +138,4 @@ const carregando =
     abrirApp,
     erroMapa,
   };
- };
+}

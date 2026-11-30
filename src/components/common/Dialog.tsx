@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react';
+import React from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { cores, espaco, familia, fonte, raio } from '../../theme';
 
@@ -7,42 +7,18 @@ interface DialogProps {
   titulo: string;
   mensagem?: string;
   aoFechar: () => void;
-  children: ReactNode;
+  children: React.ReactNode;
 }
 
-export function Dialog({
-  aberto,
-  titulo,
-  mensagem,
-  aoFechar,
-  children,
-}: DialogProps) {
+export function Dialog({ aberto, titulo, mensagem, aoFechar, children }: DialogProps) {
   return (
-    <Modal
-      visible={aberto}
-      transparent
-      animationType="fade"
-      onRequestClose={aoFechar}
-    >
+    <Modal visible={aberto} transparent animationType="fade" onRequestClose={aoFechar}>
       <View style={styles.fundo}>
-        <View
-          style={styles.cartao}
-          accessibilityViewIsModal
-          accessibilityLabel={titulo}
-        >
-          <Text
-            accessibilityRole="header"
-            style={styles.titulo}
-          >
+        <View style={styles.cartao} accessibilityViewIsModal accessibilityLabel={titulo}>
+          <Text accessibilityRole="header" style={styles.titulo}>
             {titulo}
           </Text>
-
-          {mensagem ? (
-            <Text style={styles.mensagem}>
-              {mensagem}
-            </Text>
-          ) : null}
-
+          {mensagem ? <Text style={styles.mensagem}>{mensagem}</Text> : null}
           {children}
         </View>
       </View>
@@ -64,17 +40,13 @@ const styles = StyleSheet.create({
     padding: espaco.xl,
     borderRadius: raio.lg,
     backgroundColor: cores.superficie,
-    gap: espaco.md,
+    gap: espaco.lg,
   },
-  titulo: {
-    fontFamily: familia.semi,
-    fontSize: fonte.titulo,
-    color: cores.texto,
-  },
+  titulo: { fontFamily: familia.semi, fontSize: fonte.titulo, color: cores.texto },
   mensagem: {
     fontFamily: familia.regular,
     fontSize: fonte.base,
-    color: cores.textoSecundario,
     lineHeight: 22,
+    color: cores.textoSecundario,
   },
 });

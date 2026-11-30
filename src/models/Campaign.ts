@@ -30,4 +30,3 @@ export interface OfertaCampanha {
   conveniado_id: number;
   status: 'ATIVO' | 'INATIVO';
 }
-

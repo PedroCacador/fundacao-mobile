@@ -30,7 +30,6 @@ export const estadoAuthInicial: EstadoAuth = {
   aviso: null,
 };
 
-// O reducer só descreve transições. HTTP e persistência ficam no provider/serviços.
 export function authReducer(estado: EstadoAuth, acao: AcaoAuth): EstadoAuth {
   if (acao.operacao < estado.idSessao) return estado;
   switch (acao.tipo) {

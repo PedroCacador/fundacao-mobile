@@ -14,7 +14,6 @@ export type NomeIcone =
   | 'circle-check'
   | 'circle-x'
   | 'clock'
-
   | 'coins'
   | 'construction'
   | 'credit-card'
@@ -33,6 +32,7 @@ export type NomeIcone =
   | 'house'
   | 'id-card'
   | 'info'
+  | 'lightbulb'
   | 'key-round'
   | 'lock'
   | 'log-out'
@@ -50,7 +50,6 @@ export type NomeIcone =
   | 'settings'
   | 'shield-check'
   | 'store'
-
   | 'tag'
   | 'ticket'
   | 'user'

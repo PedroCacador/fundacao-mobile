@@ -93,7 +93,6 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const { usuario, idSessao } = useAuth();
   const chave = usuario ? `${usuario.escopo}:${usuario.id}:${idSessao}` : 'anonima';
 
-  // A fronteira remonta os estados privados, inclusive após reentrar na mesma conta.
   return (
     <CatalogoDaSessao key={chave} habilitado={usuario?.escopo === 'COLABORADOR'}>
       {children}

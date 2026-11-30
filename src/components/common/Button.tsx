@@ -24,8 +24,14 @@ export function Button({
   desabilitado = false,
   estilo,
 }: ButtonProps) {
-  const corTexto =
-    variante === 'primaria' ? cores.branco : variante === 'perigo' ? cores.erro : cores.primaria;
+  const inativo = desabilitado && !carregando && variante === 'primaria';
+  const corTexto = inativo
+    ? cores.textoFraco
+    : variante === 'primaria'
+      ? cores.branco
+      : variante === 'perigo'
+        ? cores.erro
+        : cores.primaria;
   const bloqueado = desabilitado || carregando;
 
   return (
@@ -38,7 +44,7 @@ export function Button({
         styles.base,
         styles[variante],
         pressed && styles.pressionado,
-        bloqueado && styles.bloqueado,
+        inativo ? styles.inativo : bloqueado && styles.bloqueado,
         estilo,
       ]}
     >
@@ -82,6 +88,9 @@ const styles = StyleSheet.create({
   },
   bloqueado: {
     opacity: 0.6,
+  },
+  inativo: {
+    backgroundColor: cores.borda,
   },
   texto: {
     fontFamily: familia.semi,

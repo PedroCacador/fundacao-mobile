@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { cores, espaco, familia, fonte, raio } from '../../theme';
 import { IconBox, NomeIcone } from './Icon';
+
 export interface ItemResumo {
   icone: NomeIcone;
   valor: string | number;
@@ -10,11 +11,13 @@ export interface ItemResumo {
   fundo?: string;
   largo?: boolean;
 }
+
 interface SummaryCardProps {
   titulo?: string;
   itens: ItemResumo[];
   horizontal?: boolean;
 }
+
 export function SummaryCard({ titulo, itens, horizontal = false }: SummaryCardProps) {
   if (horizontal) {
     return (
@@ -42,6 +45,7 @@ export function SummaryCard({ titulo, itens, horizontal = false }: SummaryCardPr
       </View>
     );
   }
+
   return (
     <View style={styles.card}>
       {titulo ? <Text style={styles.titulo}>{titulo}</Text> : null}
@@ -68,6 +72,7 @@ export function SummaryCard({ titulo, itens, horizontal = false }: SummaryCardPr
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   card: {
     backgroundColor: cores.azulSuave,

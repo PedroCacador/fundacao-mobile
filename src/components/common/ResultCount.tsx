@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { cores, familia, fonte } from '../../theme';
+import { cores, espaco, familia, fonte } from '../../theme';
+import { plural } from '../../utils/format';
 
 interface ResultCountProps {
   quantidade: number;
@@ -8,22 +9,19 @@ interface ResultCountProps {
   pluralTexto: string;
 }
 
-export function ResultCount({
-  quantidade,
-  singular,
-  pluralTexto,
-}: ResultCountProps) {
+export function ResultCount({ quantidade, singular, pluralTexto }: ResultCountProps) {
   return (
-    <Text style={styles.texto}>
-      {quantidade} {quantidade === 1 ? singular : pluralTexto}
+    <Text style={styles.contagem}>
+      {quantidade} {plural(quantidade, singular, pluralTexto)}
     </Text>
   );
 }
 
 const styles = StyleSheet.create({
-  texto: {
-    fontFamily: familia.medio,
-    fontSize: fonte.xs,
+  contagem: {
+    marginBottom: espaco.sm,
+    fontSize: fonte.sm,
+    fontFamily: familia.semi,
     color: cores.textoSecundario,
   },
 });

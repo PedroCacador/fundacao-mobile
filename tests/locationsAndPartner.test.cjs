@@ -1,11 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fonte } = require('./helpers/runtime.cjs');
-const {
-  obterUrlsNavegacao,
-  obterUrlGeo,
-  sistemaEscolheONavegador,
-} = fonte('utils/map.ts');
+const { obterUrlsNavegacao, obterUrlGeo, sistemaEscolheONavegador } = fonte('utils/map.ts');
 const { formatarCnpj, formatarHora } = fonte('utils/format.ts');
 
 test('obterUrlsNavegacao gera URLs válidas para Google Maps, Maps nativo e Waze', () => {
@@ -21,18 +17,11 @@ test('obterUrlsNavegacao gera URLs válidas para Google Maps, Maps nativo e Waze
 
   assert.ok(urls.apple.includes(encodeURIComponent(endereco)));
 });
+
 test('no Android o link geo deixa o sistema oferecer os apps de navegação', () => {
   const endereco = 'Rua Pedro Mestre, 120, Muriaé';
-
-  assert.equal(
-    obterUrlGeo(endereco),
-    `geo:0,0?q=${encodeURIComponent(endereco)}`
-  );
-
-  assert.equal(
-    sistemaEscolheONavegador(),
-    true
-  );
+  assert.equal(obterUrlGeo(endereco), `geo:0,0?q=${encodeURIComponent(endereco)}`);
+  assert.equal(sistemaEscolheONavegador(), true);
 });
 
 test('formatarCnpj aplica a máscara correta quando o CNPJ possui 14 dígitos', () => {
@@ -153,9 +142,7 @@ test('histórico do conveniado filtra estritamente resgates do seu estabelecimen
   ];
 
   // Regra do ViewModel: filtrar por conveniado_id
-  const vinculados = utilizacoesDaApi.filter(
-    (item) => item.conveniado_id === conveniadoIdLogado,
-  );
+  const vinculados = utilizacoesDaApi.filter((item) => item.conveniado_id === conveniadoIdLogado);
 
   // Deve conter 4 itens (todos de 42) e ignorar o de 999
   assert.equal(vinculados.length, 4);

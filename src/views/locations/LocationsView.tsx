@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CategoryFilterModal, TODAS_CATEGORIAS } from '../../components/common/CategoryFilterModal';

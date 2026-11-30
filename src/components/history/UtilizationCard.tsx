@@ -36,7 +36,12 @@ export function UtilizationCard({ utilizacao, aoPressionar }: UtilizationCardPro
             <Text style={styles.endereco}>{utilizacao.conveniado_endereco}</Text>
           ) : null}
           <View style={styles.status}>
-            <Chip texto={status.rotulo} icone={status.icone} cor={status.cor} fundo={status.fundo} />
+            <Chip
+              texto={status.rotulo}
+              icone={status.icone}
+              cor={status.cor}
+              fundo={status.fundo}
+            />
           </View>
         </View>
         {aoPressionar ? <Icone nome="chevron-right" tamanho={20} cor={cores.textoFraco} /> : null}

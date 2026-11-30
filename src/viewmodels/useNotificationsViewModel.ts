@@ -92,13 +92,11 @@ const textoUtilizacao: Record<
   },
   EXPIRADA: {
     titulo: 'Resgate expirado',
-    mensagem: (u) =>
-      `O prazo para validação do resgate de ${u.beneficio_nome} expirou.`,
+    mensagem: (u) => `O prazo para validação do resgate de ${u.beneficio_nome} expirou.`,
   },
   CANCELADA: {
     titulo: 'Resgate cancelado',
-    mensagem: (u) =>
-      `A solicitação de resgate de ${u.beneficio_nome} foi cancelada.`,
+    mensagem: (u) => `A solicitação de resgate de ${u.beneficio_nome} foi cancelada.`,
   },
 };
 
@@ -146,7 +144,8 @@ export function useNotificationsViewModel() {
     }
 
     for (const utilizacao of utilizacoes?.lista ?? []) {
-      const momento = utilizacao.data_validacao ?? utilizacao.data_confirmacao ?? utilizacao.data_solicitacao;
+      const momento =
+        utilizacao.data_validacao ?? utilizacao.data_confirmacao ?? utilizacao.data_solicitacao;
       const texto = textoUtilizacao[utilizacao.status];
       lista.push({
         id: `utilizacao-${utilizacao.id}`,

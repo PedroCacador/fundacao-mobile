@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BackHeader } from '../../components/common/BackHeader';
@@ -6,22 +5,15 @@ import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
 import { Chip } from '../../components/common/Chip';
 import { IconBox, Icone } from '../../components/common/Icon';
-import {
-  OptionsModal,
-  type OpcaoDialogo,
-} from '../../components/common/OptionsModal';
+import { OpcaoDialogo, OptionsModal } from '../../components/common/OptionsModal';
 import { Screen } from '../../components/common/Screen';
 import { SectionCard } from '../../components/common/SectionCard';
-import {
-  EmptyState,
-  ErrorMessage,
-  Loading,
-} from '../../components/common/StateMessage';
-import type { RootScreenProps } from '../../navigation/types';
+import { EmptyState, ErrorMessage, Loading } from '../../components/common/StateMessage';
+import { RootScreenProps } from '../../navigation/types';
 import { cores, espaco, familia, fonte, raio } from '../../theme';
 import { categoriasDoConveniado } from '../../utils/benefit';
 import { estiloCategoria } from '../../utils/category';
-import type { TipoNavegador } from '../../utils/map';
+import { TipoNavegador } from '../../utils/map';
 import { useLocationDetailsViewModel } from '../../viewmodels/useLocationDetailsViewModel';
 
 const navegadores: OpcaoDialogo<TipoNavegador>[] = [
@@ -63,10 +55,7 @@ export default function LocationDetailsView({
       <Screen>
         <BackHeader titulo="Detalhes do Local" />
         {erro ? (
-          <ErrorMessage
-            mensagem={erro}
-            aoTentarDeNovo={recarregar}
-          />
+          <ErrorMessage mensagem={erro} aoTentarDeNovo={recarregar} />
         ) : (
           <EmptyState
             icone="map-pin"
@@ -78,9 +67,7 @@ export default function LocationDetailsView({
     );
   }
 
-  const estiloPrincipal = estiloCategoria(
-    categoriasDoConveniado(conveniado)[0] ?? 'Outros'
-  );
+  const estiloPrincipal = estiloCategoria(categoriasDoConveniado(conveniado)[0] ?? 'Outros');
 
   return (
     <Screen>
@@ -94,24 +81,14 @@ export default function LocationDetailsView({
             fundo={estiloPrincipal.fundo}
             tamanho={64}
           />
-
           <View style={styles.identificacaoTextos}>
-            <Text style={styles.nomeFantasia}>
-              {conveniado.nome_fantasia}
-            </Text>
-
-            {conveniado.razao_social &&
-            conveniado.razao_social !== conveniado.nome_fantasia ? (
-              <Text style={styles.razaoSocial}>
-                {conveniado.razao_social}
-              </Text>
+            <Text style={styles.nomeFantasia}>{conveniado.nome_fantasia}</Text>
+            {conveniado.razao_social && conveniado.razao_social !== conveniado.nome_fantasia ? (
+              <Text style={styles.razaoSocial}>{conveniado.razao_social}</Text>
             ) : null}
-
             <View style={styles.badgeAtivo}>
               <View style={styles.pontoVerde} />
-              <Text style={styles.textoBadgeAtivo}>
-                Estabelecimento Conveniado Ativo
-              </Text>
+              <Text style={styles.textoBadgeAtivo}>Estabelecimento Conveniado Ativo</Text>
             </View>
           </View>
         </View>
@@ -120,33 +97,18 @@ export default function LocationDetailsView({
 
         <View style={styles.linhasInfo}>
           <View style={styles.linhaInfo}>
-            <Icone
-              nome="map-pin"
-              tamanho={18}
-              cor={cores.primaria}
-            />
-
+            <Icone nome="map-pin" tamanho={18} cor={cores.primaria} />
             <View style={styles.textosLinha}>
               <Text style={styles.rotuloInfo}>Endereço</Text>
-              <Text style={styles.valorInfo}>
-                {conveniado.endereco}
-              </Text>
+              <Text style={styles.valorInfo}>{conveniado.endereco}</Text>
             </View>
           </View>
-
           {conveniado.telefone ? (
             <View style={styles.linhaInfo}>
-              <Icone
-                nome="phone"
-                tamanho={18}
-                cor={cores.primaria}
-              />
-
+              <Icone nome="phone" tamanho={18} cor={cores.primaria} />
               <View style={styles.textosLinha}>
                 <Text style={styles.rotuloInfo}>Telefone</Text>
-                <Text style={styles.valorInfo}>
-                  {conveniado.telefone}
-                </Text>
+                <Text style={styles.valorInfo}>{conveniado.telefone}</Text>
               </View>
             </View>
           ) : null}
@@ -156,7 +118,6 @@ export default function LocationDetailsView({
           <View style={styles.categorias}>
             {categorias.map((categoria) => {
               const estilo = estiloCategoria(categoria);
-
               return (
                 <Chip
                   key={categoria}
@@ -178,7 +139,6 @@ export default function LocationDetailsView({
         desabilitado={!temEndereco}
         estilo={styles.comoChegar}
       />
-
       {erroMapa ? (
         <View style={styles.erroMapa}>
           <ErrorMessage mensagem={erroMapa} />
@@ -201,38 +161,20 @@ export default function LocationDetailsView({
             {beneficiosAtivos.map((beneficio) => (
               <Pressable
                 key={beneficio.id}
-                onPress={() =>
-                  navigation.navigate('BenefitDetails', {
-                    beneficioId: beneficio.id,
-                  })
-                }
+                onPress={() => navigation.navigate('BenefitDetails', { beneficioId: beneficio.id })}
                 accessibilityRole="button"
                 accessibilityLabel={beneficio.nome}
-                style={({ pressed }) => [
-                  styles.cardBeneficio,
-                  pressed && styles.cardPressionado,
-                ]}
+                style={({ pressed }) => [styles.cardBeneficio, pressed && styles.cardPressionado]}
               >
                 <View style={styles.beneficioTextos}>
-                  <Text style={styles.beneficioNome}>
-                    {beneficio.nome}
-                  </Text>
-
+                  <Text style={styles.beneficioNome}>{beneficio.nome}</Text>
                   {beneficio.descricao ? (
-                    <Text
-                      style={styles.beneficioDescricao}
-                      numberOfLines={2}
-                    >
+                    <Text style={styles.beneficioDescricao} numberOfLines={2}>
                       {beneficio.descricao}
                     </Text>
                   ) : null}
                 </View>
-
-                <Icone
-                  nome="chevron-right"
-                  tamanho={20}
-                  cor={cores.textoFraco}
-                />
+                <Icone nome="chevron-right" tamanho={20} cor={cores.textoFraco} />
               </Pressable>
             ))}
           </View>
